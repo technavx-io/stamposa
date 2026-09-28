@@ -22,6 +22,7 @@ import {
 import { Button } from '@stamposa/ui/components/button';
 import { ThemeToggleCompact } from '@stamposa/ui/components/theme-toggle';
 import { CounterDemo } from '@/components/marketing/counter-demo';
+import { StaffConsoleDemo } from '@/components/marketing/staff-console-demo';
 import { StampDemo } from '@/components/marketing/stamp-demo';
 import { StayInTheLoop } from '@/components/marketing/stay-in-the-loop';
 
@@ -287,7 +288,13 @@ export default function LandingPage() {
               </div>
 
               <div className={role.wide ? '' : 'flex justify-center'}>
-                {role.wide ? (
+                {role.key === 'counter' ? (
+                  // Rendered inline instead of a screenshot so the counter's
+                  // customer names aren't burned into a PNG regenerated only
+                  // by re-running the dev seed. Same phone-frame silhouette
+                  // as the surrounding shots.
+                  <StaffConsoleDemo />
+                ) : role.wide ? (
                   <div className="overflow-hidden rounded-2xl border border-line shadow-2xl shadow-ink/10">
                     <Image
                       src={role.shot}
