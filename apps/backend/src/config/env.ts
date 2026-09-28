@@ -35,7 +35,7 @@ export const envSchema = z.object({
   // ── Transactional email (merchant email verification). SMTP works with
   //    Gmail app-passwords or any mail domain; console just logs the code
   //    so the flow is testable in staging without a real mailbox. ────────
-  EMAIL_PROVIDER: z.enum(['console', 'smtp']).default('console'),
+  EMAIL_PROVIDER: z.enum(['console', 'smtp', 'resend']).default('console'),
   /** SMTP host, e.g. smtp.gmail.com — required when EMAIL_PROVIDER=smtp. */
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().int().positive().optional(),
@@ -43,8 +43,11 @@ export const envSchema = z.object({
   SMTP_SECURE: booleanString.default('false'),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
-  /** From header, e.g. "Stamposa <no-reply@yourdomain.com>". */
+  /** From header, e.g. "Stamposa <no-reply@yourdomain.com>". Also read by
+   *  EMAIL_PROVIDER=resend so operators do not have to duplicate it. */
   SMTP_FROM: z.string().optional(),
+  /** Resend API key (re_...). Required when EMAIL_PROVIDER=resend. */
+  RESEND_API_KEY: z.string().optional(),
 
   /**
    * Whether platform admins must complete an authenticator step. Turning
@@ -125,6 +128,14 @@ export const envSchema = z.object({
   {
     message:
       'EMAIL_PROVIDER=smtp needs SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and SMTP_FROM.',
+    path: ['EMAIL_PROVIDER'],
+  },
+).refine(
+  (env) =>
+    env.EMAIL_PROVIDER !== 'resend' || (!!env.RESEND_API_KEY && !!env.SMTP_FROM),
+  {
+    message:
+      'EMAIL_PROVIDER=resend needs RESEND_API_KEY and SMTP_FROM (the from address, reused across providers).',
     path: ['EMAIL_PROVIDER'],
   },
 ).refine((env) => !env.DODO_API_KEY || !!env.DODO_WEBHOOK_SECRET, {

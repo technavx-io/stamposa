@@ -104,6 +104,18 @@ export class AppConfigService {
     return { host, port, secure: this.config.get('SMTP_SECURE', { infer: true }), user, pass, from };
   }
 
+  /**
+   * Resend credentials, or null when either piece is missing. `from` is
+   * intentionally shared with the SMTP config — one place to change the
+   * "sender" identity when we swap providers.
+   */
+  get resend(): { apiKey: string; from: string } | null {
+    const apiKey = this.config.get('RESEND_API_KEY', { infer: true });
+    const from = this.config.get('SMTP_FROM', { infer: true });
+    if (!apiKey || !from) return null;
+    return { apiKey, from };
+  }
+
   /** Always true in production — the env schema refuses to load otherwise. */
   /** Apple Wallet config, or null when any piece is missing. */
   get appleWallet(): {
