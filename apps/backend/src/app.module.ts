@@ -28,6 +28,7 @@ import { MessagingModule } from './messaging/messaging.module';
 import { BillingModule } from './billing/billing.module';
 import { StaffManagementModule } from './staff-management/staff-management.module';
 import { FeedbackModule } from './feedback/feedback.module';
+import { LeadsModule } from './leads/leads.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
 
 @Module({
@@ -59,6 +60,7 @@ import { MonitoringModule } from './monitoring/monitoring.module';
     MessagingModule,
     BillingModule,
     FeedbackModule,
+    LeadsModule,
     CustomerPortalModule,
     DashboardModule,
     HandoffModule,

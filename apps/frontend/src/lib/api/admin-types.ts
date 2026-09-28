@@ -270,6 +270,31 @@ export interface FeedbackEntry {
 
 export type FeedbackCounts = Record<FeedbackStatus, number>;
 
+// ── Marketing leads ─────────────────────────────────────────────────────
+
+/** Row shown in the admin leads table (in-list projection). */
+export interface Lead {
+  id: string;
+  email: string;
+  name: string | null;
+  source: string;
+  tags: string[];
+  subscribedAt: string;
+  unsubscribedAt: string | null;
+  createdAt: string;
+}
+
+export interface LeadsSummary {
+  subscribers: number;
+  last90: { date: string; count: number }[];
+}
+
+export interface BroadcastResult {
+  total: number;
+  sent: number;
+  failed: number;
+}
+
 export interface AdminTeamMember {
   id: string;
   email: string;

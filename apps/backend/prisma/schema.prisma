@@ -781,3 +781,37 @@ model Feedback {
   @@index([businessId, createdAt])
   @@map("feedback")
 }
+
+/// Marketing lead — anyone who opts in on stamposa.com for product-update
+/// broadcasts. Kept apart from the tenant tables on purpose: this is the
+/// founder's own list, not a merchant's customer list, and unsubscribing
+/// must work forever from any email client with just a token in the URL.
+model Lead {
+  id String @id @default(cuid())
+
+  email String @unique
+  name  String? @db.VarChar(120)
+
+  /// Where the lead came in — 'website', 'import', 'manual', etc.
+  source String @default("website") @db.VarChar(60)
+
+  /// Free-form tags — e.g. ['ref:dubai-oct-2026'] from ?ref= on the QR page.
+  tags String[]
+
+  /// Unguessable per-lead token embedded in every unsubscribe link. 32 bytes
+  /// hex, refreshed on resubscribe so an old link can't be replayed once the
+  /// address has come back.
+  unsubscribeToken String @unique @map("unsubscribe_token") @db.VarChar(64)
+
+  subscribedAt      DateTime  @default(now()) @map("subscribed_at")
+  /// Set the moment the lead unsubscribes; null means "currently subscribed".
+  unsubscribedAt    DateTime? @map("unsubscribed_at")
+  /// What they typed in the reason box on the unsubscribe page. Optional.
+  unsubscribeReason String?   @map("unsubscribe_reason") @db.VarChar(200)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([subscribedAt])
+  @@map("leads")
+}

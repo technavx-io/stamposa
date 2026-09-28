@@ -12,6 +12,7 @@ import type {
   AdminTeamMember,
   AdminTokens,
   AuditEntry,
+  BroadcastResult,
   CreateAdminResult,
   CustomerLookupResult,
   FeedbackAuthorType,
@@ -19,6 +20,8 @@ import type {
   FeedbackEntry,
   FeedbackStatus,
   ImpersonationResult,
+  Lead,
+  LeadsSummary,
   MerchantFilter,
   PromoCode,
 } from './admin-types';
@@ -248,4 +251,71 @@ export const adminApi = {
 
   // Health
   health: () => client.request<AdminHealth>('/admin/health'),
+
+  // Marketing leads
+  leads: {
+    list: (params: {
+      subscribed?: boolean;
+      tag?: string;
+      q?: string;
+      page?: number;
+      limit?: number;
+    }) =>
+      client.request<Paginated<Lead>>(
+        `/admin/leads?${qs({
+          subscribed: params.subscribed === undefined ? undefined : String(params.subscribed),
+          tag: params.tag,
+          q: params.q,
+          page: params.page ?? 1,
+          limit: params.limit ?? 25,
+        })}`,
+      ),
+    summary: () => client.request<LeadsSummary>('/admin/leads/summary'),
+    // A plain anchor can't carry the bearer token, so we fetch the CSV
+    // authenticated and hand the browser a blob URL to save.
+    downloadCsv: async (params: { subscribed?: boolean; tag?: string; q?: string }) => {
+      const token = adminSession.get()?.tokens.accessToken;
+      const url = `${API_URL}/v1/admin/leads/export.csv?${qs({
+        subscribed: params.subscribed === undefined ? undefined : String(params.subscribed),
+        tag: params.tag,
+        q: params.q,
+      })}`;
+      const res = await fetch(url, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new ApiError(res.status, null);
+      const disposition = res.headers.get('content-disposition') ?? '';
+      const match = /filename="([^"]+)"/.exec(disposition);
+      const filename = match?.[1] ?? 'stamposa-leads.csv';
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objectUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(objectUrl);
+    },
+    unsubscribe: (id: string) =>
+      client.request<{ id: string; unsubscribedAt: string | null }>(
+        `/admin/leads/${id}/subscribe`,
+        { method: 'DELETE' },
+      ),
+    broadcastTest: (input: { subject: string; textBody: string; htmlBody?: string }) =>
+      client.request<{ sentTo: string }>('/admin/leads/broadcast/test', {
+        method: 'POST',
+        body: input,
+      }),
+    broadcast: (input: {
+      subject: string;
+      textBody: string;
+      htmlBody?: string;
+      tagFilter?: string;
+    }) =>
+      client.request<BroadcastResult>('/admin/leads/broadcast', {
+        method: 'POST',
+        body: input,
+      }),
+  },
 };

@@ -555,3 +555,7 @@ export interface SubscriptionState {
   cancelAtPeriodEnd: boolean;
   billingEnabled: boolean;
 }
+
+// Marketing lead — re-exported from the admin surface so callers can import
+// it from the shared types module too. See admin-types for the source shape.
+export type { Lead } from './admin-types';

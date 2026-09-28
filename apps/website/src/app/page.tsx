@@ -23,6 +23,7 @@ import { Button } from '@stamposa/ui/components/button';
 import { ThemeToggleCompact } from '@stamposa/ui/components/theme-toggle';
 import { CounterDemo } from '@/components/marketing/counter-demo';
 import { StampDemo } from '@/components/marketing/stamp-demo';
+import { StayInTheLoop } from '@/components/marketing/stay-in-the-loop';
 
 import { appHref } from '@stamposa/ui/lib/hosts';
 
@@ -443,6 +444,9 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* ── Stay in the loop ─────────────────────────────────────────── */}
+      <StayInTheLoop />
 
       {/* ── Footer ───────────────────────────────────────────────────── */}
       <footer className="border-t border-line/70">

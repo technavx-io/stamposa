@@ -226,3 +226,62 @@ export function passwordResetLinkEmail(params: {
   };
 }
 
+/**
+ * A marketing / product-update broadcast to a subscribed lead.
+ *
+ * The plain-text body is mandatory (it's what plain-text clients see, what
+ * spam filters weigh, and the fallback when a client refuses images). The
+ * HTML body is optional — when the sender leaves it blank we auto-convert
+ * the plain text to paragraphs so the composer stays a one-field affair.
+ *
+ * Every broadcast carries exactly one unsubscribe link, rendered as both a
+ * clickable anchor and the URL as text, so it survives clients that strip
+ * links.
+ */
+export function broadcastEmail(params: {
+  subject: string;
+  textBody: string;
+  htmlBody?: string;
+  unsubscribeUrl: string;
+}): VerificationEmail {
+  const { subject, textBody, htmlBody, unsubscribeUrl } = params;
+  const safeUrl = escapeHtml(unsubscribeUrl);
+
+  const inner =
+    htmlBody && htmlBody.trim().length > 0
+      ? htmlBody
+      : textBody
+          .split(/\n{2,}/)
+          .map(
+            (para) =>
+              `<p style="margin:0 0 16px;font-family:${FONT};font-size:15px;line-height:23px;color:${BODY};" class="sp-body">${escapeHtml(
+                para,
+              ).replace(/\n/g, '<br>')}</p>`,
+          )
+          .join('');
+
+  const bodyHtml = `
+    ${inner}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:32px;border-top:1px solid ${LINE};" class="sp-line">
+      <tr>
+        <td align="center" style="padding:18px 0 0;font-family:${FONT};font-size:12px;line-height:18px;color:${MUTED};" class="sp-body">
+          You&rsquo;re getting this because you subscribed to Stamposa updates.<br>
+          Unsubscribe: <a href="${safeUrl}" style="color:${BRAND};text-decoration:underline;">${safeUrl}</a>
+        </td>
+      </tr>
+    </table>`;
+
+  const preheader = textBody.replace(/\s+/g, ' ').trim().slice(0, 120);
+
+  return {
+    subject,
+    html: layout({ preheader, bodyHtml }),
+    text: [
+      textBody,
+      '',
+      '—',
+      "You're getting this because you subscribed to Stamposa updates.",
+      `Unsubscribe: ${unsubscribeUrl}`,
+    ].join('\n'),
+  };
+}
