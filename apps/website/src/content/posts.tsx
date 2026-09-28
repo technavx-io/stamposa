@@ -563,8 +563,8 @@ export const posts: Post[] = [
           </li>
           <li>
             Phone numbers are normalised to international format and emails are lower-cased before
-            anything is stored, so <code>Priya@example.com</code> and{' '}
-            <code>priya@example.com</code> are the same customer.
+            anything is stored, so <code>Alex@example.com</code> and{' '}
+            <code>alex@example.com</code> are the same customer.
           </li>
           <li>
             The one-time code is six digits, expires in five minutes, and is rate-limited per

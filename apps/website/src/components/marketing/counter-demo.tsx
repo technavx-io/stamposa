@@ -110,8 +110,8 @@ export function CounterDemo() {
                 step >= 1 ? 'ring-1 ring-brand-200' : 'opacity-40'
               }`}
             >
-              <p className="text-[9px] font-semibold text-strong">Priya Nair</p>
-              <p className="text-[7px] text-muted">+91 98765 01102</p>
+              <p className="text-[9px] font-semibold text-strong">A. Miller</p>
+              <p className="text-[7px] text-muted">+971 5 4218 33••</p>
               <div
                 className={`mt-1.5 flex items-center justify-center gap-1 rounded-md py-1.5 text-[8px] font-semibold text-white transition-colors ${
                   step === 2 ? 'bg-brand-700' : 'bg-brand-600'

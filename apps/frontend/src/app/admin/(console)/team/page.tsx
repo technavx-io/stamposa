@@ -141,7 +141,7 @@ export default function AdminTeamPage() {
               minLength={2}
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Priya Sharma"
+              placeholder="Alex Miller"
               className="h-10 w-full rounded-lg border border-zinc-300 px-3 text-sm focus:border-brand-500 focus:outline-2 focus:outline-brand-600/20"
             />
           </div>
