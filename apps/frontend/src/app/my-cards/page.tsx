@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { PHONE_AUTH_ENABLED } from '@/lib/features';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -10,13 +11,19 @@ import { FeedbackDialog } from '@/components/feedback/feedback-dialog';
 import { customerSession } from '@/lib/auth/session';
 import { useStoredSession } from '@/lib/auth/use-stored-session';
 import { OtpLogin } from '@/components/auth/otp-login';
+import { Button } from '@stamposa/ui/components/button';
 import { LogoAvatar } from '@/components/ui/logo-avatar';
+import { Modal } from '@/components/ui/modal';
 import { EmptyState, PageLoader, Panel } from '@/components/ui/surface';
 import { ProgressPill } from '@/components/progress-pill';
 
 export default function MyCardsPage() {
   const router = useRouter();
   const { session, ready } = useStoredSession('CUSTOMER');
+  // Confirmation prompt before actually signing out — mirrors the merchant
+  // and staff shells. One stray tap should not cost the customer their
+  // session and force a fresh OTP round-trip.
+  const [signOutOpen, setSignOutOpen] = useState(false);
 
   const cards = useQuery({
     queryKey: ['customer', 'cards'],
@@ -76,13 +83,35 @@ export default function MyCardsPage() {
               )}
             />
             <button
-              onClick={() => void logout()}
+              onClick={() => setSignOutOpen(true)}
               className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-strong"
             >
               <LogOut className="size-4" /> Sign out
             </button>
           </div>
         </div>
+
+        <Modal
+          open={signOutOpen}
+          onClose={() => setSignOutOpen(false)}
+          title="Sign out?"
+          description="Your cards and stamps are safe — you'll get a one-time code to sign back in."
+        >
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setSignOutOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="brand"
+              onClick={() => {
+                setSignOutOpen(false);
+                void logout();
+              }}
+            >
+              <LogOut className="size-4" /> Sign out
+            </Button>
+          </div>
+        </Modal>
 
         {!cards.data || cards.data.length === 0 ? (
           <Panel>
