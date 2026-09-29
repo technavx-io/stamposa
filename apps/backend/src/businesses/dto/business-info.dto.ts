@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsEmail, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
 import { Business } from '@prisma/client';
 import { badRequest } from '../../common/exceptions';
 
@@ -95,6 +95,11 @@ export class UpdateBusinessInfoDto {
   @IsString()
   @Transform(trim)
   @MaxLength(200)
+  // An empty string means "clear this field" (the service persists it as
+  // null), so only validate the shape when something was actually entered.
+  // @IsOptional alone is not enough — it skips null/undefined but still runs
+  // @IsEmail on '', which is exactly what broke saving the Social panel.
+  @ValidateIf((o: UpdateBusinessInfoDto) => o.contactEmail != null && o.contactEmail !== '')
   @IsEmail({}, { message: 'That does not look like an email address.' })
   contactEmail?: string | null;
 
