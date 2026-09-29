@@ -125,6 +125,11 @@ const businessSchema = z.object({
 });
 type BusinessFormValues = z.infer<typeof businessSchema>;
 
+// Full-shape schema used by the "Public page" section, which owns the
+// contactEmail field. The Social section reuses the same InfoFormValues type
+// (so the same submit helpers work), but validates against `socialSchema`
+// below — that way an invalid contactEmail on record cannot block a merchant
+// from saving their Instagram link.
 const infoSchema = z.object({
   menuUrl: z.string().trim().max(500).optional().or(z.literal('')),
   aboutText: z.string().trim().max(500).optional().or(z.literal('')),
@@ -149,6 +154,30 @@ const infoSchema = z.object({
   whatsappUrl: z.string().trim().max(500).optional().or(z.literal('')),
 });
 type InfoFormValues = z.infer<typeof infoSchema>;
+
+// Social-only schema for the Social section — passes-through fields it does
+// not own (menuUrl, contactEmail, etc.) without validating them, so a bad
+// value stored elsewhere never surfaces as an error on this panel.
+const socialSchema = infoSchema
+  .pick({
+    instagramUrl: true,
+    facebookUrl: true,
+    youtubeUrl: true,
+    xUrl: true,
+    linkedinUrl: true,
+    tiktokUrl: true,
+    whatsappUrl: true,
+  })
+  .extend({
+    menuUrl: z.string().optional().or(z.literal('')),
+    aboutText: z.string().optional().or(z.literal('')),
+    address: z.string().optional().or(z.literal('')),
+    phone: z.string().optional().or(z.literal('')),
+    websiteUrl: z.string().optional().or(z.literal('')),
+    hoursText: z.string().optional().or(z.literal('')),
+    contactEmail: z.string().optional().or(z.literal('')),
+    googleMapsUrl: z.string().optional().or(z.literal('')),
+  });
 
 // ── Page entry ──────────────────────────────────────────────────────────
 
@@ -852,7 +881,11 @@ function SocialSection() {
   });
 
   const form = useForm<InfoFormValues>({
-    resolver: zodResolver(infoSchema),
+    // Social panel: only the 7 social URL fields validate. Bug fix — the
+    // shared `infoSchema` used to run its .email() rule on contactEmail
+    // whenever this panel saved, blocking merchants from adding a social
+    // link if their stored contactEmail was empty-ish in an unexpected way.
+    resolver: zodResolver(socialSchema),
     values: infoFormValues(info.data),
     resetOptions: { keepDirtyValues: true },
   });
