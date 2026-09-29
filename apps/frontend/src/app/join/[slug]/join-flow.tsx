@@ -42,6 +42,18 @@ export function JoinFlow({ slug }: { slug: string }) {
     enabled: business.isSuccess,
   });
 
+  // A signed-in customer who already holds this card should see their REAL
+  // stamp count on the preview, not an empty card (QA: staff adds a stamp,
+  // customer re-opens the join link, circles showed "1" with no tick — it
+  // read as lost stamps). Anonymous visitors keep the empty preview.
+  const myCards = useQuery({
+    queryKey: ['customer', 'cards'],
+    queryFn: customerApi.cards,
+    enabled: !!session && business.isSuccess,
+    retry: false,
+  });
+  const existingCard = myCards.data?.find((c) => c.business.slug === slug);
+
   const join = useMutation({
     mutationFn: () => customerApi.join(slug, marketingConsent),
     onSuccess: (result) => {
@@ -114,13 +126,19 @@ export function JoinFlow({ slug }: { slug: string }) {
             <div className="my-4 flex justify-center">
               <StampGrid
                 total={b.campaign.stampsRequired}
-                filled={0}
+                filled={existingCard?.stampCount ?? 0}
                 size="sm"
                 tone="dark"
                 stampIcon={b.style.stampIcon}
                 rewardIcon={b.style.rewardIcon}
               />
             </div>
+            {existingCard && (
+              <p className="mb-1 text-center text-[12px] text-white/60">
+                You already have this card — {existingCard.stampCount} of{' '}
+                {b.campaign.stampsRequired} stamps collected.
+              </p>
+            )}
             <p className="flex items-center justify-center gap-1.5 text-sm text-amber-300">
               <Gift className="size-4" />
               Collect {b.campaign.stampsRequired} stamps → {b.campaign.reward}
@@ -199,7 +217,8 @@ export function JoinFlow({ slug }: { slug: string }) {
                 loading={join.isPending}
                 onClick={() => join.mutate()}
               >
-                Get my card <ArrowRight className="size-4" />
+                {existingCard ? 'Open my card' : 'Get my card'}{' '}
+                <ArrowRight className="size-4" />
               </Button>
               <button
                 type="button"
