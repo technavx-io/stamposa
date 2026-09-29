@@ -144,6 +144,18 @@ export const merchantApi = {
      */
     changePassword: (input: { currentPassword: string; newPassword: string }) =>
       merchantClient.post<void>('/auth/merchant/change-password', input),
+    /** Owner display name — no re-auth needed. */
+    updateName: (name: string) =>
+      merchantClient.post<void>('/auth/merchant/update-name', { name }),
+    /**
+     * Login-email change, step 1: current password + new email → a 6-digit
+     * code is sent to the NEW address. Nothing changes until it's confirmed.
+     */
+    changeEmailRequest: (input: { newEmail: string; currentPassword: string }) =>
+      merchantClient.post<OtpRequested>('/auth/merchant/change-email/request', input),
+    /** Step 2: confirm the code; the login email updates in place. */
+    changeEmailConfirm: (input: { newEmail: string; code: string }) =>
+      merchantClient.post<{ email: string }>('/auth/merchant/change-email/confirm', input),
   },
 
   createBusiness: (data: { name: string; address?: string; phone?: string }) =>

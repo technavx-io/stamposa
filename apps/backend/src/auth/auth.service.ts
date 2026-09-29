@@ -204,6 +204,73 @@ export class AuthService {
     await this.tokens.revokeAllForActor('MERCHANT', merchantId);
   }
 
+  /** Owner display name — cosmetic, no re-auth needed. */
+  async updateMerchantName(merchantId: string, name: string): Promise<void> {
+    await this.prisma.merchant.update({ where: { id: merchantId }, data: { name } });
+  }
+
+  /**
+   * Login-email change, step 1: re-authenticate with the current password,
+   * refuse emails that are unavailable, then send a 6-digit code to the NEW
+   * address. Nothing is written yet — the email only changes once the code
+   * from the new inbox comes back (proof the merchant controls it).
+   */
+  async requestMerchantEmailChange(
+    merchantId: string,
+    newEmail: string,
+    currentPassword: string,
+  ): Promise<OtpRequestedDto> {
+    const merchant = await this.prisma.merchant.findUnique({
+      where: { id: merchantId },
+      select: { id: true, email: true, passwordHash: true },
+    });
+    if (!merchant) {
+      throw unauthorized('ACCOUNT_NOT_FOUND', 'Your account no longer exists. Sign in again.');
+    }
+    const ok = await this.passwords.verify(merchant.passwordHash, currentPassword);
+    if (!ok) {
+      throw badRequest('WRONG_PASSWORD', 'Current password is incorrect.');
+    }
+    if (merchant.email === newEmail) {
+      throw badRequest('SAME_EMAIL', 'That is already your login email.');
+    }
+    const taken = await this.prisma.merchant.findUnique({ where: { email: newEmail } });
+    if (taken) {
+      throw conflict('EMAIL_TAKEN', 'That email is already used by another Stamposa account.');
+    }
+    return this.emailVerification.requestCode(newEmail, 'change-email');
+  }
+
+  /**
+   * Login-email change, step 2: consume the code sent to the new address and
+   * swap the email IN PLACE on the same merchant row — the account id never
+   * changes, so the business, customers, campaigns, transactions and rewards
+   * all stay attached. Every other session is revoked, and any password-reset
+   * links sent to the old address die naturally (they're keyed by email).
+   */
+  async confirmMerchantEmailChange(
+    merchantId: string,
+    newEmail: string,
+    code: string,
+  ): Promise<{ email: string }> {
+    await this.emailVerification.verifyCode(newEmail, code);
+    try {
+      await this.prisma.merchant.update({
+        where: { id: merchantId },
+        // They just proved control of the new inbox, so it is verified.
+        data: { email: newEmail, emailVerifiedAt: new Date() },
+      });
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+        // Claimed by someone else between request and confirm.
+        throw conflict('EMAIL_TAKEN', 'That email is already used by another Stamposa account.');
+      }
+      throw e;
+    }
+    await this.tokens.revokeAllForActor('MERCHANT', merchantId);
+    return { email: newEmail };
+  }
+
   /**
    * Self-service password change for an authenticated staff member. Mirrors
    * the merchant flow above.

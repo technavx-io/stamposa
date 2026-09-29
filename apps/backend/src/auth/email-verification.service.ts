@@ -36,7 +36,10 @@ export class EmailVerificationService {
     @Inject(EMAIL_PROVIDER) private readonly email: EmailProvider,
   ) {}
 
-  async requestCode(email: string): Promise<EmailCodeRequestResult> {
+  async requestCode(
+    email: string,
+    purpose: 'signup' | 'change-email' = 'signup',
+  ): Promise<EmailCodeRequestResult> {
     const cooldownKey = this.key('cd', email);
     const gotCooldown = await this.redis.setIfAbsent(cooldownKey, '1', RESEND_COOLDOWN_SEC);
     if (!gotCooldown) {
@@ -67,7 +70,7 @@ export class EmailVerificationService {
       const mail = verificationCodeEmail({
         code,
         expiresMin: Math.round(CODE_TTL_SEC / 60),
-        purpose: 'signup',
+        purpose,
       });
       await this.email.sendEmail({ to: email, subject: mail.subject, text: mail.text, html: mail.html });
     } catch {

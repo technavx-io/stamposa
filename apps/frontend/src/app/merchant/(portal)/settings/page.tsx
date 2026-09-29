@@ -39,6 +39,7 @@ import { cn } from '@stamposa/ui/lib/utils';
 import { ApiError } from '@/lib/api/client';
 import { merchantApi, type HandoffCreated } from '@/lib/api/endpoints';
 import { useMerchant } from '@/lib/auth/merchant-context';
+import { merchantSession } from '@/lib/auth/session';
 import { downloadAuthenticated } from '@/lib/download';
 import { PageHeader } from '@/components/layout/page-header';
 import { StampGrid } from '@/components/stamp-grid';
@@ -524,11 +525,246 @@ function BusinessSection() {
           ))}
         </div>
         <dl className="mt-6 space-y-2 border-t border-line-soft pt-4 text-sm">
-          <RowKv label="Owner" value={me.actor.name ?? '—'} />
-          <RowKv label="Login email" value={me.actor.email ?? '—'} />
+          <OwnerNameRow name={me.actor.name} onSaved={refresh} />
+          <LoginEmailRow email={me.actor.email} onSaved={refresh} />
           <RowKv label="Join link" value={business.joinUrl} mono />
         </dl>
       </SectionShell>
+    </div>
+  );
+}
+
+/** Inline-editable owner display name. Cosmetic, so no re-auth. */
+function OwnerNameRow({ name, onSaved }: { name: string | null; onSaved: () => Promise<unknown> }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const save = useMutation({
+    mutationFn: (value: string) => merchantApi.auth.updateName(value),
+    onSuccess: async (_, value) => {
+      // Keep the cached session's actor in step so headers/menus that read
+      // it don't show the old name until the next login.
+      const s = merchantSession.get();
+      if (s) merchantSession.set({ ...s, actor: { ...s.actor, name: value } });
+      toast.success('Name updated.');
+      setEditing(false);
+      await onSaved();
+    },
+    onError: (e) => {
+      toast.error(e instanceof ApiError ? e.message : 'Could not update the name.');
+    },
+  });
+
+  if (!editing) {
+    return (
+      <div className="flex items-center justify-between gap-4">
+        <dt className="text-muted">Owner</dt>
+        <dd className="flex min-w-0 items-center gap-2.5">
+          <span className="truncate font-medium text-strong">{name ?? '—'}</span>
+          <button
+            type="button"
+            className="text-[13px] font-medium text-brand-600 hover:underline dark:text-brand-300"
+            onClick={() => {
+              setDraft(name ?? '');
+              setEditing(true);
+            }}
+          >
+            Edit
+          </button>
+        </dd>
+      </div>
+    );
+  }
+
+  const trimmed = draft.trim();
+  const valid = trimmed.length >= 2 && trimmed.length <= 60;
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <dt className="shrink-0 text-muted">Owner</dt>
+      <dd className="flex min-w-0 flex-1 items-center justify-end gap-2">
+        <Input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Your name"
+          className="h-8 max-w-[220px] text-sm"
+          autoFocus
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && valid) save.mutate(trimmed);
+            if (e.key === 'Escape') setEditing(false);
+          }}
+        />
+        <Button size="sm" loading={save.isPending} disabled={!valid} onClick={() => save.mutate(trimmed)}>
+          Save
+        </Button>
+        <button
+          type="button"
+          className="text-[13px] font-medium text-muted hover:text-strong"
+          onClick={() => setEditing(false)}
+        >
+          Cancel
+        </button>
+      </dd>
+    </div>
+  );
+}
+
+/**
+ * Login-email change: password re-auth + a 6-digit code sent to the NEW
+ * address. Only the email column on the same account changes — customers,
+ * campaigns, transactions and rewards all stay exactly where they are.
+ */
+function LoginEmailRow({ email, onSaved }: { email: string | null; onSaved: () => Promise<unknown> }) {
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<'form' | 'code'>('form');
+  const [newEmail, setNewEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
+
+  const close = () => {
+    setOpen(false);
+    setStep('form');
+    setNewEmail('');
+    setPassword('');
+    setCode('');
+  };
+
+  const request = useMutation({
+    mutationFn: () =>
+      merchantApi.auth.changeEmailRequest({
+        newEmail: newEmail.trim().toLowerCase(),
+        currentPassword: password,
+      }),
+    onSuccess: () => {
+      toast.success(`Code sent to ${newEmail.trim().toLowerCase()}.`);
+      setStep('code');
+    },
+    onError: (e) => {
+      toast.error(e instanceof ApiError ? e.message : 'Could not send the code.');
+    },
+  });
+
+  const confirm = useMutation({
+    mutationFn: () =>
+      merchantApi.auth.changeEmailConfirm({
+        newEmail: newEmail.trim().toLowerCase(),
+        code: code.trim(),
+      }),
+    onSuccess: async (result) => {
+      const s = merchantSession.get();
+      if (s) merchantSession.set({ ...s, actor: { ...s.actor, email: result.email } });
+      toast.success('Login email updated. Use the new address next time you sign in.');
+      close();
+      await onSaved();
+    },
+    onError: (e) => {
+      toast.error(e instanceof ApiError ? e.message : 'Could not confirm the code.');
+    },
+  });
+
+  const emailValid = /^\S+@\S+\.\S+$/.test(newEmail.trim());
+  const codeValid = /^\d{6}$/.test(code.trim());
+
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <dt className="text-muted">Login email</dt>
+      <dd className="flex min-w-0 items-center gap-2.5">
+        <span className="truncate font-medium text-strong">{email ?? '—'}</span>
+        <button
+          type="button"
+          className="shrink-0 text-[13px] font-medium text-brand-600 hover:underline dark:text-brand-300"
+          onClick={() => setOpen(true)}
+        >
+          Change
+        </button>
+      </dd>
+
+      <Modal
+        open={open}
+        onClose={close}
+        title="Change login email"
+        description={
+          step === 'form'
+            ? 'Your customers, campaigns and history stay exactly as they are — only the email you sign in with changes.'
+            : `We sent a 6-digit code to ${newEmail.trim().toLowerCase()}. Enter it below to confirm the change.`
+        }
+      >
+        {step === 'form' ? (
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (emailValid && password) request.mutate();
+            }}
+          >
+            <Field label="New email" hint="We’ll send a confirmation code to this address.">
+              {(p) => (
+                <Input
+                  {...p}
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  autoFocus
+                />
+              )}
+            </Field>
+            <Field label="Current password">
+              {(p) => (
+                <PasswordInput
+                  {...p}
+                  autoComplete="current-password"
+                  placeholder="Your current password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              )}
+            </Field>
+            <div className="flex justify-end gap-2 pt-1">
+              <Button type="button" variant="secondary" onClick={close}>
+                Cancel
+              </Button>
+              <Button type="submit" loading={request.isPending} disabled={!emailValid || !password}>
+                Send code
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (codeValid) confirm.mutate();
+            }}
+          >
+            <Field label="6-digit code" hint="Codes expire after 15 minutes.">
+              {(p) => (
+                <Input
+                  {...p}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  placeholder="123456"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                  autoFocus
+                />
+              )}
+            </Field>
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <button
+                type="button"
+                className="text-[13px] font-medium text-muted hover:text-strong"
+                onClick={() => setStep('form')}
+              >
+                Use a different email
+              </button>
+              <Button type="submit" loading={confirm.isPending} disabled={!codeValid}>
+                Confirm change
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 }

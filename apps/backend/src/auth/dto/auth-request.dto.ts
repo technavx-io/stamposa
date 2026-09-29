@@ -102,6 +102,48 @@ export class ResetPasswordDto {
   newPassword: string;
 }
 
+/** Authenticated merchant renames themselves — no re-auth needed. */
+export class UpdateMerchantNameDto {
+  @ApiProperty({ example: 'Asha Patel' })
+  @IsString()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Length(2, 60)
+  name: string;
+}
+
+/**
+ * Login-email change, step 1. Requires the current password every time —
+ * changing the login identity is at least as sensitive as changing the
+ * password, and this stops a walk-up attacker with a live session from
+ * silently taking the account over.
+ */
+export class ChangeEmailRequestDto {
+  @ApiProperty({ example: 'new-owner@brewbean.com' })
+  @IsEmail({}, { message: 'Enter a valid email address.' })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  newEmail: string;
+
+  @ApiProperty({ description: 'Current password (for re-authentication)' })
+  @IsString()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @MinLength(1, { message: 'Enter your current password.' })
+  @MaxLength(200)
+  currentPassword: string;
+}
+
+/** Login-email change, step 2 — the 6-digit code sent to the NEW address. */
+export class ChangeEmailConfirmDto {
+  @ApiProperty({ example: 'new-owner@brewbean.com' })
+  @IsEmail({}, { message: 'Enter a valid email address.' })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  newEmail: string;
+
+  @ApiProperty({ example: '123456' })
+  @IsString()
+  @Matches(/^\d{6}$/, { message: 'Code must be the 6-digit number from the email.' })
+  code: string;
+}
+
 /**
  * Authenticated self-service password change (merchant + staff). Both fields
  * are trimmed and required; `newPassword` must be at least 8 characters. The

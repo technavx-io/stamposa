@@ -122,21 +122,30 @@ export interface VerificationEmail {
  * @param code       the 6-digit code
  * @param expiresMin how long it stays valid, in minutes
  * @param purpose    'signup' softens the greeting for a first-time merchant;
- *                   'signin' is the returning-customer wording.
+ *                   'signin' is the returning-customer wording; 'change-email'
+ *                   goes to the NEW address when a merchant updates their
+ *                   login email.
  */
 export function verificationCodeEmail(params: {
   code: string;
   expiresMin: number;
-  purpose: 'signup' | 'signin';
+  purpose: 'signup' | 'signin' | 'change-email';
 }): VerificationEmail {
   const { code, expiresMin, purpose } = params;
   const safeCode = escapeHtml(code);
 
-  const heading = purpose === 'signup' ? 'Confirm your email' : 'Your sign-in code';
+  const heading =
+    purpose === 'signup'
+      ? 'Confirm your email'
+      : purpose === 'change-email'
+        ? 'Confirm your new email'
+        : 'Your sign-in code';
   const intro =
     purpose === 'signup'
       ? 'Welcome to Stamposa. Enter this code to confirm your email and finish setting up your account.'
-      : 'Enter this code to sign in to your Stamposa account.';
+      : purpose === 'change-email'
+        ? 'Enter this code to confirm this address as the new sign-in email for your Stamposa account. If you did not request this change, you can ignore this email — nothing changes without the code.'
+        : 'Enter this code to sign in to your Stamposa account.';
 
   const bodyHtml = `
     <h1 style="margin:0 0 10px;font-family:${FONT};font-size:22px;line-height:28px;font-weight:700;letter-spacing:-0.02em;color:${INK};" class="sp-ink">${heading}</h1>
@@ -151,7 +160,9 @@ export function verificationCodeEmail(params: {
     </p>`;
 
   return {
-    subject: `${code} is your Stamposa ${purpose === 'signup' ? 'verification' : 'sign-in'} code`,
+    subject: `${code} is your Stamposa ${
+      purpose === 'signup' ? 'verification' : purpose === 'change-email' ? 'email change' : 'sign-in'
+    } code`,
     html: layout({
       preheader: `Your Stamposa code is ${code}. It expires in ${expiresMin} minutes.`,
       bodyHtml,

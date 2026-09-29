@@ -1,10 +1,13 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { forbidden } from '../common/exceptions';
 import { CurrentActor, Public, Roles } from './decorators/auth.decorators';
 import { AuthActor } from './auth.types';
 import { AuthService } from './auth.service';
 import {
+  ChangeEmailConfirmDto,
+  ChangeEmailRequestDto,
   ChangePasswordDto,
   EmailLoginDto,
   ForgotPasswordDto,
@@ -14,6 +17,7 @@ import {
   RequestOtpDto,
   ResendEmailVerificationDto,
   ResetPasswordDto,
+  UpdateMerchantNameDto,
   VerifyEmailDto,
   VerifyOtpDto,
 } from './dto/auth-request.dto';
@@ -128,6 +132,61 @@ export class AuthController {
   ): Promise<void> {
     if (actor.role !== 'MERCHANT') return;
     await this.auth.changeMerchantPassword(actor.merchant.id, dto.currentPassword, dto.newPassword);
+  }
+
+  // ── Merchant profile (owner name + login email) ───────────────────────
+
+  @Roles('MERCHANT')
+  @Post('merchant/update-name')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update the merchant owner’s display name' })
+  async updateMerchantName(
+    @CurrentActor() actor: AuthActor,
+    @Body() dto: UpdateMerchantNameDto,
+  ): Promise<void> {
+    if (actor.role !== 'MERCHANT') return;
+    await this.auth.updateMerchantName(actor.merchant.id, dto.name);
+  }
+
+  /**
+   * Login-email change is a two-step flow: request re-authenticates with the
+   * current password and emails a 6-digit code to the NEW address; confirm
+   * consumes that code and swaps the email in place. Same throttle as
+   * change-password — the password is on the wire on every request attempt.
+   */
+  @Roles('MERCHANT')
+  @Throttle(CHANGE_PASSWORD_THROTTLE)
+  @Post('merchant/change-email/request')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Start a login-email change: verify password, email a code to the new address' })
+  @ApiOkResponse({ type: OtpRequestedDto })
+  requestMerchantEmailChange(
+    @CurrentActor() actor: AuthActor,
+    @Body() dto: ChangeEmailRequestDto,
+  ): Promise<OtpRequestedDto> {
+    if (actor.role !== 'MERCHANT') {
+      // Belt-and-braces: the @Roles guard already refuses this.
+      throw forbidden('MERCHANT_ONLY', 'Only merchants can change their login email.');
+    }
+    return this.auth.requestMerchantEmailChange(actor.merchant.id, dto.newEmail, dto.currentPassword);
+  }
+
+  @Roles('MERCHANT')
+  @Throttle(CHANGE_PASSWORD_THROTTLE)
+  @Post('merchant/change-email/confirm')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Confirm the code sent to the new address and update the login email' })
+  confirmMerchantEmailChange(
+    @CurrentActor() actor: AuthActor,
+    @Body() dto: ChangeEmailConfirmDto,
+  ): Promise<{ email: string }> {
+    if (actor.role !== 'MERCHANT') {
+      throw forbidden('MERCHANT_ONLY', 'Only merchants can change their login email.');
+    }
+    return this.auth.confirmMerchantEmailChange(actor.merchant.id, dto.newEmail, dto.code);
   }
 
   // ── Staff (email + password, created by the merchant) ─────────────────
