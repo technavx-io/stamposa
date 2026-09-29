@@ -164,6 +164,122 @@ export class AuthService {
     );
   }
 
+  /**
+   * Self-service password change for an authenticated merchant. Verifies the
+   * current password, refuses a no-op (`new === current`), writes the new
+   * argon2 hash, then revokes every other refresh-token session for this
+   * merchant so a stolen refresh token dies at rotation time. The caller's
+   * current access token stays valid until it expires (900s TTL) — the
+   * frontend can either keep going on that session or sign the caller in
+   * again explicitly; the endpoint returns 204 either way.
+   */
+  async changeMerchantPassword(
+    merchantId: string,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<void> {
+    const merchant = await this.prisma.merchant.findUnique({
+      where: { id: merchantId },
+      select: { id: true, passwordHash: true },
+    });
+    // The guard resolved the actor from the DB moments ago, so a missing
+    // record here is a race with an account delete. Fail closed.
+    if (!merchant) {
+      throw unauthorized('ACCOUNT_NOT_FOUND', 'Your account no longer exists. Sign in again.');
+    }
+    const ok = await this.passwords.verify(merchant.passwordHash, currentPassword);
+    if (!ok) {
+      throw badRequest('WRONG_PASSWORD', 'Current password is incorrect.');
+    }
+    if (currentPassword === newPassword) {
+      throw badRequest(
+        'SAME_PASSWORD',
+        'New password must be different from your current password.',
+      );
+    }
+    const passwordHash = await this.passwords.hash(newPassword);
+    await this.prisma.merchant.update({ where: { id: merchantId }, data: { passwordHash } });
+    // Evict every merchant refresh-token session; the current access token
+    // stays alive until it expires so the caller's tab doesn't hard-break.
+    await this.tokens.revokeAllForActor('MERCHANT', merchantId);
+  }
+
+  /**
+   * Self-service password change for an authenticated staff member. Mirrors
+   * the merchant flow above.
+   */
+  async changeStaffPassword(
+    staffId: string,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<void> {
+    const staff = await this.prisma.staff.findUnique({
+      where: { id: staffId },
+      select: { id: true, passwordHash: true },
+    });
+    if (!staff) {
+      throw unauthorized('ACCOUNT_NOT_FOUND', 'Your account no longer exists. Sign in again.');
+    }
+    const ok = await this.passwords.verify(staff.passwordHash, currentPassword);
+    if (!ok) {
+      throw badRequest('WRONG_PASSWORD', 'Current password is incorrect.');
+    }
+    if (currentPassword === newPassword) {
+      throw badRequest(
+        'SAME_PASSWORD',
+        'New password must be different from your current password.',
+      );
+    }
+    const passwordHash = await this.passwords.hash(newPassword);
+    await this.prisma.staff.update({ where: { id: staffId }, data: { passwordHash } });
+    await this.tokens.revokeAllForActor('STAFF', staffId);
+  }
+
+  /**
+   * Staff forgot-password step 1. Mirrors the merchant flow: silent for
+   * accounts we don't know so this endpoint can't be used to probe whether a
+   * staff email is registered, and silent for staff whose business is
+   * suspended or whose account is deactivated — those states should be
+   * handled by the merchant, not by a self-service reset.
+   */
+  async requestStaffPasswordReset(email: string): Promise<PasswordResetRequestResult> {
+    const staff = await this.prisma.staff.findUnique({
+      where: { email },
+      include: { business: true },
+    });
+    if (!staff || !staff.isActive || staff.business.suspendedAt) {
+      return { expiresInSec: 1800, resendInSec: 60 };
+    }
+    return this.passwordReset.requestReset(email, 'STAFF');
+  }
+
+  /**
+   * Staff forgot-password step 2 — consume the emailed token, write the new
+   * password, revoke every existing staff session, and hand back a fresh
+   * session so the staff member lands straight in the console.
+   */
+  async resetStaffPassword(token: string, newPassword: string): Promise<AuthSessionDto> {
+    const email = await this.passwordReset.verifyAndConsume(token, 'STAFF');
+    const staff = await this.prisma.staff.findUnique({
+      where: { email },
+      include: { business: true },
+    });
+    if (!staff || !staff.isActive) {
+      // Same generic error as an unknown/expired token — never distinguish.
+      throw badRequest('PASSWORD_RESET_INVALID', 'This reset link is invalid or has expired.');
+    }
+    if (staff.business.suspendedAt) {
+      throw forbidden(
+        'BUSINESS_SUSPENDED',
+        'This business account is suspended. Ask the owner to contact support.',
+      );
+    }
+    const passwordHash = await this.passwords.hash(newPassword);
+    await this.prisma.staff.update({ where: { email }, data: { passwordHash } });
+    await this.tokens.revokeAllForActor('STAFF', staff.id);
+    return this.buildSession('STAFF', staff, toBusinessDto(staff.business, this.urls()));
+  }
+
   async loginMerchant(email: string, password: string): Promise<AuthSessionDto> {
     const merchant = await this.prisma.merchant.findUnique({
       where: { email },

@@ -227,6 +227,62 @@ export function passwordResetLinkEmail(params: {
 }
 
 /**
+ * Password-reset magic-link email for a STAFF account. Same layout and
+ * copy-shape as the merchant version, retargeted so the recipient understands
+ * this is for their staff sign-in to the merchant's dashboard, not their
+ * personal Stamposa account.
+ */
+export function staffPasswordResetEmail(params: {
+  resetUrl: string;
+  expiresMin: number;
+}): VerificationEmail {
+  const { resetUrl, expiresMin } = params;
+  const safeUrl = escapeHtml(resetUrl);
+
+  const heading = 'Reset your staff password';
+  const intro =
+    "We received a request to reset the password for your Stamposa staff account. Click the button below to choose a new one — it signs you back in to your merchant's Stamposa dashboard.";
+
+  const bodyHtml = `
+    <h1 style="margin:0 0 10px;font-family:${FONT};font-size:22px;line-height:28px;font-weight:700;letter-spacing:-0.02em;color:${INK};" class="sp-ink">${heading}</h1>
+    <p style="margin:0 0 26px;font-family:${FONT};font-size:15px;line-height:23px;color:${BODY};" class="sp-body">${intro}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr>
+        <td align="center" style="padding:6px 0 22px;">
+          <a href="${safeUrl}" style="display:inline-block;background:${BRAND};color:#ffffff;text-decoration:none;font-family:${FONT};font-size:15px;font-weight:600;line-height:1;padding:14px 26px;border-radius:10px;">Reset your password</a>
+        </td>
+      </tr>
+    </table>
+    <p style="margin:0 0 8px;font-family:${FONT};font-size:13px;line-height:20px;color:${MUTED};" class="sp-body">
+      Or copy this link into your browser:
+    </p>
+    <p style="margin:0 0 26px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:12px;line-height:18px;color:${BODY};word-break:break-all;" class="sp-body"><a href="${safeUrl}" style="color:${BRAND};text-decoration:underline;">${safeUrl}</a></p>
+    <p style="margin:22px 0 0;font-family:${FONT};font-size:13px;line-height:20px;color:${MUTED};" class="sp-body">
+      This link expires in ${expiresMin} minutes and can be used once. If you didn&rsquo;t request this, ignore the email — your password stays the same. If it keeps happening, tell the owner of the business you work for.
+    </p>`;
+
+  return {
+    subject: 'Reset your Stamposa staff password',
+    html: layout({
+      preheader: `Reset your Stamposa staff password. This link expires in ${expiresMin} minutes.`,
+      bodyHtml,
+    }),
+    text: [
+      heading,
+      '',
+      intro,
+      '',
+      `Reset link: ${resetUrl}`,
+      `This link expires in ${expiresMin} minutes and can be used once.`,
+      '',
+      "If you didn't request this, ignore the email — your password stays the same. If it keeps happening, tell the owner of the business you work for.",
+      '',
+      'Stamposa — digital loyalty cards for cafés, salons and shops.',
+    ].join('\n'),
+  };
+}
+
+/**
  * A marketing / product-update broadcast to a subscribed lead.
  *
  * The plain-text body is mandatory (it's what plain-text clients see, what

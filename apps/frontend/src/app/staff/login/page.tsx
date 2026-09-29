@@ -61,6 +61,7 @@ export default function StaffLoginPage() {
           <EmailAuth
             role="STAFF"
             allowSignup={false}
+            forgotPasswordHref="/staff/forgot-password"
             onAuthenticated={() => router.replace('/staff')}
           />
         </AuthColumn>
@@ -78,8 +79,9 @@ function AuthColumn({ children }: { children: React.ReactNode }) {
       <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 shadow-[0_30px_80px_-20px_rgba(15,12,30,0.9),0_0_0_1px_rgba(255,255,255,0.04)_inset] backdrop-blur-2xl sm:p-8">
         <SignInHeading />
         {/* EmailAuth for staff shows just the sign-in form — no signup tab
-            (allowSignup=false), no forgot-password link (staff passwords are
-            reset by the merchant, not self-service). */}
+            (allowSignup=false). Forgot-password is enabled: staff can reset
+            via their email on file, same silent-for-unknown semantics as the
+            merchant flow. */}
         {children}
       </div>
       {/* Merchant-login pointer sits below the card. Amber accent matches

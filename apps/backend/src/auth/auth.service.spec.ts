@@ -122,6 +122,10 @@ function makeService(opts: {
     },
     staff: {
       findUnique: jest.fn(async () => opts.staff ?? null),
+      update: jest.fn(async ({ data }: any) => ({
+        ...(opts.staff as FakeStaff),
+        ...data,
+      })),
     },
   };
 
@@ -142,6 +146,7 @@ function makeService(opts: {
       accessTokenExpiresIn: 900,
       refreshTokenExpiresIn: 60 * 60 * 24 * 30,
     })),
+    revokeAllForActor: jest.fn(async () => 1),
   };
 
   const config = {
@@ -149,11 +154,14 @@ function makeService(opts: {
     webAppUrl: 'https://app.example.test',
   };
 
-  // Unused by the code paths under test — stubbed to satisfy the constructor.
+  // Unused by most code paths under test — stubbed to satisfy the constructor.
   const otp = {} as OtpService;
   const phones = {} as PhoneService;
   const identifiers = {} as IdentifierService;
-  const passwordReset = {} as PasswordResetService;
+  const passwordReset = {
+    requestReset: jest.fn(async () => ({ expiresInSec: 1800, resendInSec: 60 })),
+    verifyAndConsume: jest.fn(async () => (opts.staff?.email ?? opts.merchant?.email ?? '')),
+  } as unknown as PasswordResetService;
 
   const service = new AuthService(
     prisma as unknown as PrismaService,
@@ -167,7 +175,7 @@ function makeService(opts: {
     passwordReset,
   );
 
-  return { service, prisma, emailVerification, passwords, tokens };
+  return { service, prisma, emailVerification, passwords, tokens, passwordReset };
 }
 
 async function expectDomainException(
@@ -352,6 +360,187 @@ describe('AuthService', () => {
       expect(tokens.issueSession).toHaveBeenCalledWith('STAFF', staff.id);
       expect(session.actor.role).toBe('STAFF');
       expect(session.business?.id).toBe(staff.business.id);
+    });
+  });
+
+  describe('changeMerchantPassword', () => {
+    it('rejects the wrong current password without touching the store', async () => {
+      const merchant = makeMerchant();
+      const { service, prisma, tokens, passwords } = makeService({
+        merchant,
+        passwordValid: false,
+      });
+
+      const err = await expectDomainException(
+        service.changeMerchantPassword(merchant.id, 'wrong', 'newsecret1'),
+      );
+      expect(err.getStatus()).toBe(400);
+      expect(err.getResponse()).toMatchObject({ code: 'WRONG_PASSWORD' });
+      expect(passwords.hash).not.toHaveBeenCalled();
+      expect(prisma.merchant.update).not.toHaveBeenCalled();
+      expect(tokens.revokeAllForActor).not.toHaveBeenCalled();
+    });
+
+    it('refuses when the new password matches the current one (no-op writes are wasteful and confusing)', async () => {
+      const merchant = makeMerchant();
+      const { service, prisma, tokens } = makeService({ merchant, passwordValid: true });
+
+      const err = await expectDomainException(
+        service.changeMerchantPassword(merchant.id, 'samepass1', 'samepass1'),
+      );
+      expect(err.getStatus()).toBe(400);
+      expect(err.getResponse()).toMatchObject({ code: 'SAME_PASSWORD' });
+      expect(prisma.merchant.update).not.toHaveBeenCalled();
+      expect(tokens.revokeAllForActor).not.toHaveBeenCalled();
+    });
+
+    it('writes the new hash and revokes every existing merchant session on success', async () => {
+      const merchant = makeMerchant();
+      const { service, prisma, tokens, passwords } = makeService({
+        merchant,
+        passwordValid: true,
+      });
+
+      await service.changeMerchantPassword(merchant.id, 'oldpass12', 'newpass34');
+
+      expect(passwords.hash).toHaveBeenCalledWith('newpass34');
+      expect(prisma.merchant.update).toHaveBeenCalledWith({
+        where: { id: merchant.id },
+        data: { passwordHash: 'hash(newpass34)' },
+      });
+      expect(tokens.revokeAllForActor).toHaveBeenCalledWith('MERCHANT', merchant.id);
+    });
+
+    it('rejects with ACCOUNT_NOT_FOUND when the actor record has vanished mid-request', async () => {
+      // Simulates the race between an admin delete and this request.
+      const { service, prisma } = makeService({ merchant: null });
+
+      const err = await expectDomainException(
+        service.changeMerchantPassword('mer_ghost', 'oldpass12', 'newpass34'),
+      );
+      expect(err.getStatus()).toBe(401);
+      expect(err.getResponse()).toMatchObject({ code: 'ACCOUNT_NOT_FOUND' });
+      expect(prisma.merchant.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('changeStaffPassword', () => {
+    it('rejects the wrong current password', async () => {
+      const staff = makeStaff();
+      const { service, prisma, tokens } = makeService({ staff, passwordValid: false });
+
+      const err = await expectDomainException(
+        service.changeStaffPassword(staff.id, 'wrong', 'newsecret1'),
+      );
+      expect(err.getResponse()).toMatchObject({ code: 'WRONG_PASSWORD' });
+      expect(prisma.staff.update).not.toHaveBeenCalled();
+      expect(tokens.revokeAllForActor).not.toHaveBeenCalled();
+    });
+
+    it('refuses a same-as-current password', async () => {
+      const staff = makeStaff();
+      const { service } = makeService({ staff, passwordValid: true });
+
+      const err = await expectDomainException(
+        service.changeStaffPassword(staff.id, 'samepass1', 'samepass1'),
+      );
+      expect(err.getResponse()).toMatchObject({ code: 'SAME_PASSWORD' });
+    });
+
+    it('writes the new hash and revokes every staff session on success', async () => {
+      const staff = makeStaff();
+      const { service, prisma, tokens } = makeService({ staff, passwordValid: true });
+
+      await service.changeStaffPassword(staff.id, 'oldpass12', 'newpass34');
+
+      expect(prisma.staff.update).toHaveBeenCalledWith({
+        where: { id: staff.id },
+        data: { passwordHash: 'hash(newpass34)' },
+      });
+      expect(tokens.revokeAllForActor).toHaveBeenCalledWith('STAFF', staff.id);
+    });
+  });
+
+  describe('requestStaffPasswordReset', () => {
+    it('stays silent (no send) for an unknown email — must not leak existence', async () => {
+      const { service, passwordReset } = makeService({ staff: null });
+
+      const result = await service.requestStaffPasswordReset('ghost@example.com');
+
+      expect(result).toEqual({ expiresInSec: 1800, resendInSec: 60 });
+      expect(passwordReset.requestReset).not.toHaveBeenCalled();
+    });
+
+    it('stays silent for a deactivated staff member', async () => {
+      const staff = makeStaff({ isActive: false });
+      const { service, passwordReset } = makeService({ staff });
+
+      await service.requestStaffPasswordReset(staff.email);
+
+      expect(passwordReset.requestReset).not.toHaveBeenCalled();
+    });
+
+    it('stays silent for a suspended business', async () => {
+      const staff = makeStaff({ business: makeBusiness({ suspendedAt: new Date() }) });
+      const { service, passwordReset } = makeService({ staff });
+
+      await service.requestStaffPasswordReset(staff.email);
+
+      expect(passwordReset.requestReset).not.toHaveBeenCalled();
+    });
+
+    it('emails a link (kind = STAFF) for an active staff at a live business', async () => {
+      const staff = makeStaff();
+      const { service, passwordReset } = makeService({ staff });
+
+      await service.requestStaffPasswordReset(staff.email);
+
+      expect(passwordReset.requestReset).toHaveBeenCalledWith(staff.email, 'STAFF');
+    });
+  });
+
+  describe('resetStaffPassword', () => {
+    it('consumes the token, writes the new hash, revokes every staff session, and returns a session', async () => {
+      const staff = makeStaff();
+      const { service, prisma, tokens, passwordReset, passwords } = makeService({
+        staff,
+        passwordValid: true,
+      });
+
+      const session = await service.resetStaffPassword('a'.repeat(32), 'newpass34');
+
+      expect(passwordReset.verifyAndConsume).toHaveBeenCalledWith('a'.repeat(32), 'STAFF');
+      expect(passwords.hash).toHaveBeenCalledWith('newpass34');
+      expect(prisma.staff.update).toHaveBeenCalledWith({
+        where: { email: staff.email },
+        data: { passwordHash: 'hash(newpass34)' },
+      });
+      expect(tokens.revokeAllForActor).toHaveBeenCalledWith('STAFF', staff.id);
+      expect(session.actor.role).toBe('STAFF');
+      expect(session.business?.id).toBe(staff.business.id);
+    });
+
+    it('refuses if the email resolves to a deactivated staff (never leak that the token was valid)', async () => {
+      const staff = makeStaff({ isActive: false });
+      const { service, prisma, tokens } = makeService({ staff, passwordValid: true });
+
+      const err = await expectDomainException(
+        service.resetStaffPassword('a'.repeat(32), 'newpass34'),
+      );
+      expect(err.getResponse()).toMatchObject({ code: 'PASSWORD_RESET_INVALID' });
+      expect(prisma.staff.update).not.toHaveBeenCalled();
+      expect(tokens.revokeAllForActor).not.toHaveBeenCalled();
+    });
+
+    it('refuses a suspended business with the dedicated code (owner has to act, not the staff)', async () => {
+      const staff = makeStaff({ business: makeBusiness({ suspendedAt: new Date() }) });
+      const { service, prisma } = makeService({ staff, passwordValid: true });
+
+      const err = await expectDomainException(
+        service.resetStaffPassword('a'.repeat(32), 'newpass34'),
+      );
+      expect(err.getResponse()).toMatchObject({ code: 'BUSINESS_SUSPENDED' });
+      expect(prisma.staff.update).not.toHaveBeenCalled();
     });
   });
 

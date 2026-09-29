@@ -1,10 +1,11 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { CurrentActor, Public } from './decorators/auth.decorators';
+import { CurrentActor, Public, Roles } from './decorators/auth.decorators';
 import { AuthActor } from './auth.types';
 import { AuthService } from './auth.service';
 import {
+  ChangePasswordDto,
   EmailLoginDto,
   ForgotPasswordDto,
   MerchantSignupDto,
@@ -26,6 +27,14 @@ import {
 } from './dto/auth-response.dto';
 
 const OTP_THROTTLE = { default: { limit: 10, ttl: 60_000 } };
+/**
+ * Self-service password change is far more sensitive than an OTP request —
+ * the current password is on the wire on every attempt, and each attempt is
+ * an online brute-force try against argon2. Five attempts a minute is
+ * generous for a real user re-typing their password and firmly slams the
+ * door on any credential-stuffing.
+ */
+const CHANGE_PASSWORD_THROTTLE = { default: { limit: 5, ttl: 60_000 } };
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -100,6 +109,27 @@ export class AuthController {
     return this.auth.resetPassword(dto.token, dto.newPassword);
   }
 
+  /**
+   * Self-service password change for an authenticated merchant. Requires the
+   * current password on every attempt (defence in depth: an attacker who has
+   * a live access token still cannot rotate the password to lock the owner
+   * out). Rate-limited per actor. On success returns 204 and revokes every
+   * other refresh-token session for this merchant.
+   */
+  @Roles('MERCHANT')
+  @Throttle(CHANGE_PASSWORD_THROTTLE)
+  @Post('merchant/change-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Change the merchant’s own password (requires current password)' })
+  async changeMerchantPassword(
+    @CurrentActor() actor: AuthActor,
+    @Body() dto: ChangePasswordDto,
+  ): Promise<void> {
+    if (actor.role !== 'MERCHANT') return;
+    await this.auth.changeMerchantPassword(actor.merchant.id, dto.currentPassword, dto.newPassword);
+  }
+
   // ── Staff (email + password, created by the merchant) ─────────────────
 
   @Public()
@@ -110,6 +140,52 @@ export class AuthController {
   @ApiOkResponse({ type: AuthSessionDto })
   loginStaff(@Body() dto: EmailLoginDto): Promise<AuthSessionDto> {
     return this.auth.loginStaff(dto.email, dto.password);
+  }
+
+  /**
+   * Self-service password change for an authenticated staff member. Same
+   * contract as the merchant version. Also exists as `POST /staff/password`
+   * on the staff-console controller (legacy) — new frontends should call THIS
+   * endpoint. Both call the same underlying service.
+   */
+  @Roles('STAFF')
+  @Throttle(CHANGE_PASSWORD_THROTTLE)
+  @Post('staff/change-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Change the staff member’s own password (requires current password)' })
+  async changeStaffPassword(
+    @CurrentActor() actor: AuthActor,
+    @Body() dto: ChangePasswordDto,
+  ): Promise<void> {
+    if (actor.role !== 'STAFF') return;
+    await this.auth.changeStaffPassword(actor.staff.id, dto.currentPassword, dto.newPassword);
+  }
+
+  // ── Staff password reset (mirrors the merchant flow) ──────────────────
+
+  @Public()
+  @Throttle(OTP_THROTTLE)
+  @Post('staff/forgot-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Email a staff password-reset link (silent for unknown / inactive emails)',
+  })
+  @ApiOkResponse({ type: OtpRequestedDto })
+  requestStaffPasswordReset(@Body() dto: ForgotPasswordDto): Promise<OtpRequestedDto> {
+    return this.auth.requestStaffPasswordReset(dto.email);
+  }
+
+  @Public()
+  @Throttle(OTP_THROTTLE)
+  @Post('staff/reset-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Consume the staff reset token, set a new password, and sign the staff in',
+  })
+  @ApiOkResponse({ type: AuthSessionDto })
+  resetStaffPassword(@Body() dto: ResetPasswordDto): Promise<AuthSessionDto> {
+    return this.auth.resetStaffPassword(dto.token, dto.newPassword);
   }
 
   // ── Customer ──────────────────────────────────────────────────────────

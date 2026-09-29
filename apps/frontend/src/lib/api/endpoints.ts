@@ -137,6 +137,13 @@ export const merchantApi = {
         { token, newPassword },
         { anonymous: true },
       ),
+    /**
+     * Authenticated self-service password change. 204 on success; every OTHER
+     * merchant refresh-token session is revoked server-side so this rotate is
+     * a hard sign-out on every other device.
+     */
+    changePassword: (input: { currentPassword: string; newPassword: string }) =>
+      merchantClient.post<void>('/auth/merchant/change-password', input),
   },
 
   createBusiness: (data: { name: string; address?: string; phone?: string }) =>
@@ -370,6 +377,28 @@ export const staffApi = {
       staffClient.post<AuthSession>(
         '/auth/staff/login',
         { email, password },
+        { anonymous: true },
+      ),
+    /**
+     * Staff self-service password change (v0.15+ endpoint on the auth
+     * controller). Legacy `staffApi.changePassword` still hits the equivalent
+     * `/staff/password` route on the staff-console controller — leave that in
+     * place for any older client until the next cleanup pass.
+     */
+    changePassword: (input: { currentPassword: string; newPassword: string }) =>
+      staffClient.post<void>('/auth/staff/change-password', input),
+    /** Staff forgot-password step 1 — silent for unknown / inactive emails. */
+    forgotPassword: (email: string) =>
+      staffClient.post<OtpRequested>(
+        '/auth/staff/forgot-password',
+        { email },
+        { anonymous: true },
+      ),
+    /** Staff forgot-password step 2 — consumes the token + signs the staff in. */
+    resetPassword: (token: string, newPassword: string) =>
+      staffClient.post<AuthSession>(
+        '/auth/staff/reset-password',
+        { token, newPassword },
         { anonymous: true },
       ),
   },

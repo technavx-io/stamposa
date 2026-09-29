@@ -101,3 +101,24 @@ export class ResetPasswordDto {
   @MaxLength(200)
   newPassword: string;
 }
+
+/**
+ * Authenticated self-service password change (merchant + staff). Both fields
+ * are trimmed and required; `newPassword` must be at least 8 characters. The
+ * service layer additionally refuses when `newPassword === currentPassword`.
+ */
+export class ChangePasswordDto {
+  @ApiProperty({ description: 'Current password (for re-authentication)' })
+  @IsString()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @MinLength(1, { message: 'Enter your current password.' })
+  @MaxLength(200)
+  currentPassword: string;
+
+  @ApiProperty({ example: 'newpassword123', minLength: 8 })
+  @IsString()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @MinLength(8, { message: 'Password must be at least 8 characters.' })
+  @MaxLength(200)
+  newPassword: string;
+}

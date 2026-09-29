@@ -22,6 +22,7 @@ import {
   Globe,
   Image as ImageIcon,
   ImagePlus,
+  Lock,
   Palette,
   Pause,
   Play,
@@ -42,7 +43,7 @@ import { downloadAuthenticated } from '@/lib/download';
 import { PageHeader } from '@/components/layout/page-header';
 import { StampGrid } from '@/components/stamp-grid';
 import { Button } from '@stamposa/ui/components/button';
-import { Field, Input, Textarea } from '@/components/ui/field';
+import { Field, Input, PasswordInput, Textarea } from '@/components/ui/field';
 import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { Modal } from '@/components/ui/modal';
 import { Switch } from '@/components/ui/switch';
@@ -69,6 +70,7 @@ const SECTION_KEYS = [
   'social',
   'look',
   'notifications',
+  'security',
   'danger',
 ] as const;
 type SectionKey = (typeof SECTION_KEYS)[number];
@@ -191,6 +193,7 @@ function SettingsPageInner() {
     { key: 'social', label: 'Social', icon: Share2 },
     { key: 'look', label: 'Card look', icon: Palette },
     { key: 'notifications', label: 'Notifications', icon: Bell },
+    { key: 'security', label: 'Security', icon: Lock },
     { key: 'danger', label: 'Danger', icon: ShieldAlert, tone: 'danger' },
   ];
 
@@ -221,6 +224,7 @@ function SettingsPageInner() {
           {active === 'social' && <SocialSection />}
           {active === 'look' && <CardLookSection />}
           {active === 'notifications' && <NotificationsSection />}
+          {active === 'security' && <SecuritySection />}
           {active === 'danger' && <DangerSection />}
         </div>
       </div>
@@ -1222,6 +1226,112 @@ function NotificationsSection() {
           </li>
         ))}
       </ul>
+    </SectionShell>
+  );
+}
+
+// ── Security section — self-service password change ────────────────────
+// Requires the current password on every attempt (defence in depth). On
+// success the current session survives (same JWT+refresh pair) but every
+// OTHER refresh-token session for this merchant is revoked server-side, so
+// a stolen device or a phone left signed in loses access at the next
+// access-token rotation.
+
+const passwordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Enter your current password.'),
+    newPassword: z.string().min(8, 'At least 8 characters.'),
+    confirmPassword: z.string().min(1, 'Type the new password again to confirm.'),
+  })
+  .refine((v) => v.newPassword === v.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'Passwords don’t match.',
+  })
+  .refine((v) => v.newPassword !== v.currentPassword, {
+    path: ['newPassword'],
+    message: 'New password must be different from your current password.',
+  });
+type PasswordFormValues = z.infer<typeof passwordSchema>;
+
+function SecuritySection() {
+  const flash = useSaveFlash();
+  const form = useForm<PasswordFormValues>({
+    resolver: zodResolver(passwordSchema),
+    defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
+  });
+
+  const save = form.handleSubmit(async (values) => {
+    try {
+      await merchantApi.auth.changePassword({
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+      });
+      toast.success("Password changed. You'll need to sign in again on other devices.");
+      flash.flash();
+      form.reset({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : 'Could not change the password.');
+    }
+  });
+
+  return (
+    <SectionShell
+      id="security"
+      eyebrow="Account"
+      title="Password"
+      description="Change the password you use to sign in. We’ll sign you out on every other device — this device stays signed in."
+      flashRing={flash.ringClass}
+    >
+      <form onSubmit={save} className="space-y-4">
+        <Field
+          label="Current password"
+          error={form.formState.errors.currentPassword?.message}
+        >
+          {(p) => (
+            <PasswordInput
+              {...p}
+              autoComplete="current-password"
+              placeholder="Your current password"
+              {...form.register('currentPassword')}
+            />
+          )}
+        </Field>
+        <Field
+          label="New password"
+          hint="At least 8 characters. A mix of words or a passphrase you’ll remember is better than a short random string."
+          error={form.formState.errors.newPassword?.message}
+        >
+          {(p) => (
+            <PasswordInput
+              {...p}
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
+              {...form.register('newPassword')}
+            />
+          )}
+        </Field>
+        <Field
+          label="Confirm new password"
+          error={form.formState.errors.confirmPassword?.message}
+        >
+          {(p) => (
+            <PasswordInput
+              {...p}
+              autoComplete="new-password"
+              placeholder="Type it again"
+              {...form.register('confirmPassword')}
+            />
+          )}
+        </Field>
+        <DirtyBar
+          dirty={form.formState.isDirty}
+          saving={form.formState.isSubmitting}
+          onCancel={() =>
+            form.reset({ currentPassword: '', newPassword: '', confirmPassword: '' })
+          }
+          submitLabel="Change password"
+        />
+      </form>
     </SectionShell>
   );
 }

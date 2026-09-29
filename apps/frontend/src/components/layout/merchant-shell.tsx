@@ -28,6 +28,8 @@ import { merchantSession } from '@/lib/auth/session';
 import { useMerchant } from '@/lib/auth/merchant-context';
 import { cn } from '@stamposa/ui/lib/utils';
 import { LogoAvatar } from '@/components/ui/logo-avatar';
+import { Modal } from '@/components/ui/modal';
+import { Button } from '@stamposa/ui/components/button';
 import { ThemeToggle } from '@stamposa/ui/components/theme-toggle';
 import { FeedbackDialog } from '@/components/feedback/feedback-dialog';
 import { MessageSquarePlus } from 'lucide-react';
@@ -174,6 +176,11 @@ function SidebarContent({
   const pathname = usePathname();
   const router = useRouter();
   const { business } = useMerchant();
+  // Confirmation prompt before actually signing out — one accidental click on
+  // the sidebar icon should not blow away the session on the merchant's only
+  // device. The button opens the modal; the modal's Sign out button runs the
+  // real logout unchanged.
+  const [signOutOpen, setSignOutOpen] = useState(false);
 
   const logout = async () => {
     const refreshToken = merchantSession.get()?.tokens.refreshToken;
@@ -236,7 +243,7 @@ function SidebarContent({
             <p className="truncate text-xs text-muted">/{business.slug}</p>
           </div>
           <button
-            onClick={() => void logout()}
+            onClick={() => setSignOutOpen(true)}
             className="rounded-lg p-2 text-muted transition-colors hover:bg-surface-2 hover:text-body"
             title="Sign out"
             aria-label="Sign out"
@@ -245,6 +252,29 @@ function SidebarContent({
           </button>
         </div>
       </div>
+
+      <Modal
+        open={signOutOpen}
+        onClose={() => setSignOutOpen(false)}
+        title="Sign out?"
+        description="You'll need to sign in again with your email and password."
+      >
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={() => setSignOutOpen(false)}>
+            Cancel
+          </Button>
+          <Button
+            variant="brand"
+            onClick={() => {
+              setSignOutOpen(false);
+              onNavigate?.();
+              void logout();
+            }}
+          >
+            <LogOut className="size-4" /> Sign out
+          </Button>
+        </div>
+      </Modal>
     </>
   );
 }

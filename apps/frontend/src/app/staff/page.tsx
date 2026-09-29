@@ -73,6 +73,7 @@ export default function StaffConsolePage() {
   const [scanOpen, setScanOpen] = useState(false);
   const [enrollOpen, setEnrollOpen] = useState(false);
   const [changePwOpen, setChangePwOpen] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
 
   const context = useQuery({
     queryKey: ['staff', 'context'],
@@ -290,7 +291,7 @@ export default function StaffConsolePage() {
               <KeyRound className="size-4" />
             </button>
             <button
-              onClick={() => void logout()}
+              onClick={() => setSignOutOpen(true)}
               className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-strong"
             >
               <LogOut className="size-4" /> Exit
@@ -483,6 +484,28 @@ export default function StaffConsolePage() {
 
       <ChangePasswordModal open={changePwOpen} onClose={() => setChangePwOpen(false)} />
 
+      <Modal
+        open={signOutOpen}
+        onClose={() => setSignOutOpen(false)}
+        title="Sign out?"
+        description="You'll need to sign in again with your email and password."
+      >
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={() => setSignOutOpen(false)}>
+            Cancel
+          </Button>
+          <Button
+            variant="brand"
+            onClick={() => {
+              setSignOutOpen(false);
+              void logout();
+            }}
+          >
+            <LogOut className="size-4" /> Sign out
+          </Button>
+        </div>
+      </Modal>
+
       <EnrollModal
         open={enrollOpen}
         onClose={() => setEnrollOpen(false)}
@@ -551,7 +574,10 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
 
   const submit = form.handleSubmit(async (values) => {
     try {
-      await staffApi.changePassword(values.currentPassword, values.newPassword);
+      await staffApi.auth.changePassword({
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+      });
       toast.success('Password changed.');
       form.reset();
       onClose();
