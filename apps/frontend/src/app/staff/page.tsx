@@ -1,11 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BookOpen,
   Check,
+  ChefHat,
   Gift,
   KeyRound,
   LogOut,
@@ -34,6 +36,7 @@ import type {
 } from '@/lib/api/types';
 import { staffSession } from '@/lib/auth/session';
 import { useStoredSession } from '@/lib/auth/use-stored-session';
+import { useStaffIdleLogout } from '@/lib/auth/use-staff-idle-logout';
 import { FeedbackDialog } from '@/components/feedback/feedback-dialog';
 import { useDebounced } from '@/lib/use-debounced';
 import { cn, timeAgo } from '@stamposa/ui/lib/utils';
@@ -49,13 +52,6 @@ import { LoadError } from '@/components/ui/load-error';
 
 const STAFF_UNDO_SEC = 60;
 const MANAGER_UNDO_SEC = 15 * 60;
-/**
- * Bug #N2: shared iPad at the counter should not stay signed in indefinitely.
- * After 15 min of no user interaction we clear the session and bounce to the
- * login screen with a security toast — mousemove/keydown/touchstart/scroll all
- * reset the timer, so an active shift never trips it.
- */
-const STAFF_IDLE_MS = 15 * 60 * 1000;
 
 export default function StaffConsolePage() {
   const router = useRouter();
@@ -110,42 +106,7 @@ export default function StaffConsolePage() {
     }
   }, [authFailed, router]);
 
-  // Bug #N2: idle-logout for the shared counter iPad. Any real activity —
-  // pointer motion, keypress, touch, scroll — resets a 15-min timer. When it
-  // fires we clear the session and hand the device back to the login screen
-  // with a security toast so the next shift knows what happened.
-  useEffect(() => {
-    if (!session) return;
-    let timer: ReturnType<typeof setTimeout>;
-    const signOutForIdle = () => {
-      const refreshToken = staffSession.get()?.tokens.refreshToken;
-      staffSession.clear();
-      if (refreshToken) {
-        // Fire-and-forget — the local session is already cleared, and we
-        // don't want a slow network to keep the previous shift signed in.
-        void staffApi.auth.logout(refreshToken).catch(() => undefined);
-      }
-      toast.info('Signed out for security — tap to sign back in.');
-      router.replace('/staff/login');
-    };
-    const reset = () => {
-      clearTimeout(timer);
-      timer = setTimeout(signOutForIdle, STAFF_IDLE_MS);
-    };
-    const events: Array<keyof WindowEventMap> = [
-      'mousemove',
-      'mousedown',
-      'keydown',
-      'touchstart',
-      'scroll',
-    ];
-    events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
-    reset();
-    return () => {
-      clearTimeout(timer);
-      events.forEach((e) => window.removeEventListener(e, reset));
-    };
-  }, [session, router]);
+  useStaffIdleLogout(session);
 
   const refresh = useCallback(
     () =>
@@ -261,6 +222,16 @@ export default function StaffConsolePage() {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-0.5">
+            {business.orderingEnabled && (
+              <Link
+                href="/staff/orders"
+                className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-brand-700 transition-colors hover:bg-surface-2 dark:text-brand-300"
+                title="Table orders"
+              >
+                <ChefHat className="size-4" />
+                <span className="hidden sm:inline">Orders</span>
+              </Link>
+            )}
             <ThemeToggleCompact />
             <a
               href="/guide#staff"

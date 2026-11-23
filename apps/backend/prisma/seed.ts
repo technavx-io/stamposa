@@ -10,7 +10,7 @@
  */
 import { AdminRole, PrismaClient, RedemptionStatus, StampIssuerType } from '@prisma/client';
 import { hash } from '@node-rs/argon2';
-import { randomInt } from 'crypto';
+import { randomBytes, randomInt } from 'crypto';
 
 const prisma = new PrismaClient();
 
@@ -98,6 +98,7 @@ async function main() {
       reward: '1 free coffee of your choice',
     },
   });
+  await seedTableOrdering(business.id);
   const staffRavi = await prisma.staff.create({
     data: { businessId: business.id, email: 'ravi@brewbean.com', passwordHash: demoHash, phone: '+919876500002', name: 'Ravi Kumar' },
   });
@@ -323,6 +324,65 @@ async function main() {
     platformAdmins: await prisma.platformAdmin.count(),
   };
   console.log('Seed complete:', counts);
+}
+
+/** A small café menu and three tables so table ordering can be tried end to end. */
+async function seedTableOrdering(businessId: string) {
+  await prisma.business.update({
+    where: { id: businessId },
+    data: { orderingEnabled: true, currencyCode: 'INR', orderTaxBps: 500 },
+  });
+  const menu: Array<{
+    section: string;
+    items: Array<[name: string, rupees: number, isVeg: boolean | null, description: string, pick?: boolean]>;
+  }> = [
+    {
+      section: 'Coffee',
+      items: [
+        ['Cappuccino', 180, true, 'Double shot espresso with silky steamed milk.', true],
+        ['Cold coffee', 210, true, 'Blended iced coffee with vanilla ice cream.'],
+        ['Filter coffee', 90, true, 'South Indian decoction coffee with chicory, served in a dabarah.'],
+      ],
+    },
+    {
+      section: 'Bites',
+      items: [
+        ['Paneer tikka sandwich', 240, true, 'Grilled cottage cheese, mint chutney and onions on sourdough. Medium spicy.', true],
+        ['Chicken pesto panini', 290, false, 'Basil pesto chicken, mozzarella and sun-dried tomato.'],
+        ['Masala fries', 160, true, 'Crisp fries tossed in peri-peri masala.'],
+      ],
+    },
+    {
+      section: 'Desserts',
+      items: [
+        ['Walnut brownie', 150, true, 'Warm fudgy brownie. Contains nuts, gluten and dairy.'],
+        ['Blueberry cheesecake', 260, true, 'Baked New York style cheesecake with blueberry compote.'],
+      ],
+    },
+  ];
+  for (const [i, section] of menu.entries()) {
+    const category = await prisma.menuCategory.create({
+      data: { businessId, name: section.section, sortOrder: i },
+    });
+    await prisma.menuItem.createMany({
+      data: section.items.map(([name, rupees, isVeg, description, pick], j) => ({
+        businessId,
+        categoryId: category.id,
+        name,
+        priceMinor: rupees * 100,
+        isVeg,
+        description,
+        isRecommended: pick ?? false,
+        sortOrder: j,
+      })),
+    });
+  }
+  for (const label of ['T1', 'T2', 'T3']) {
+    const table = await prisma.diningTable.create({
+      data: { businessId, label, token: randomBytes(12).toString('base64url') },
+    });
+    console.log(`Table ${label}: /t/${table.token}`);
+  }
 }
 
 main()

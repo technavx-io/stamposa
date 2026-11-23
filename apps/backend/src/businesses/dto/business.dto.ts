@@ -23,6 +23,9 @@ export class BusinessDto {
   @ApiProperty({ nullable: true, type: String, example: 'https://g.page/r/CaBcDeFgHiJkL/review' })
   googleReviewUrl: string | null;
 
+  @ApiProperty({ description: 'Guests can order from table QR codes' })
+  orderingEnabled: boolean;
+
   @ApiProperty({ example: 'http://localhost:3000/join/brew-and-bean', description: 'Customer registration link encoded in the QR code' })
   joinUrl: string;
 
@@ -80,6 +83,7 @@ export function toBusinessDto(business: Business, opts: BusinessDtoOptions): Bus
     address: business.address,
     phone: business.phone,
     googleReviewUrl: business.googleReviewUrl,
+    orderingEnabled: business.orderingEnabled,
     joinUrl: `${opts.webAppUrl}/join/${business.slug}`,
     brandColor: business.brandColor,
     stampIcon: business.stampIcon,

@@ -20,6 +20,7 @@ import {
   Stamp,
   UserCog,
   Users,
+  UtensilsCrossed,
   X,
 } from 'lucide-react';
 import type { ImpersonationInfo } from '@/lib/api/types';
@@ -38,6 +39,7 @@ const nav = [
   { href: '/merchant/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/merchant/campaign', label: 'Campaign', icon: Stamp },
   { href: '/merchant/qr', label: 'QR code', icon: QrCode },
+  { href: '/merchant/ordering', label: 'Table orders', icon: UtensilsCrossed },
   { href: '/merchant/customers', label: 'Customers', icon: Users },
   { href: '/merchant/rewards', label: 'Rewards', icon: Gift },
   { href: '/merchant/transactions', label: 'Transactions', icon: Receipt },

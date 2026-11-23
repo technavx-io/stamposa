@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
 import { Bricolage_Grotesque, IBM_Plex_Mono, Inter } from 'next/font/google';
 import { Providers } from '@/lib/providers';
+import { SupportWidget } from '@/components/support-widget';
 import { Monitoring } from '@stamposa/ui/components/monitoring';
 import { ThemeProvider, themeScript } from '@stamposa/ui/lib/theme';
 import './globals.css';
@@ -61,11 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Monitoring />
           <Providers>{children}</Providers>
         </ThemeProvider>
-        <Script
-          src="https://dash.araraa.com/widget.js"
-          data-key="wgt_A9LaWwIIQpNKmnU9"
-          strategy="afterInteractive"
-        />
+        <SupportWidget />
       </body>
     </html>
   );

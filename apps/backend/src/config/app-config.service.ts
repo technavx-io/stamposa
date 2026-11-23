@@ -156,6 +156,13 @@ export class AppConfigService {
     return this.config.get('ADMIN_REQUIRE_2FA', { infer: true });
   }
 
+  /** Dish-assistant config, or null when no Anthropic key is set. */
+  get dishAssistant(): { apiKey: string; model: string } | null {
+    const apiKey = this.config.get('ANTHROPIC_API_KEY', { infer: true });
+    if (!apiKey) return null;
+    return { apiKey, model: this.config.get('ANTHROPIC_MODEL', { infer: true }) };
+  }
+
   /** Address that receives operational alerts; empty when none configured. */
   get alertEmail(): string | undefined {
     return this.config.get('ALERT_EMAIL', { infer: true });
