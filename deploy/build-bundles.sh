@@ -78,7 +78,10 @@ build_next() {
   cp -R "$REPO/apps/$app/.next/standalone/." "$dest/"
   mkdir -p "$dest/apps/$app/.next"
   cp -R "$REPO/apps/$app/.next/static" "$dest/apps/$app/.next/static"
-  cp -R "$REPO/apps/$app/public" "$dest/apps/$app/public"
+  # apps/frontend has no public/ (its icons live in app/), so copy only when present.
+  if [ -d "$REPO/apps/$app/public" ]; then
+    cp -R "$REPO/apps/$app/public" "$dest/apps/$app/public"
+  fi
   # A stray .next left in the app dir corrupts the next `next dev`.
   rm -rf "$REPO/apps/$app/.next"
 }
