@@ -207,6 +207,23 @@ export class PromoService {
     }
   }
 
+  /** What a promo code would grant, without claiming it — for the public redeem page. */
+  async preview(rawCode: string): Promise<{ tier: PlanTier; freeMonths: number | null }> {
+    const promo = await this.prisma.promoCode.findUnique({ where: { code: normalizeCode(rawCode) } });
+    if (!promo || !promo.active) throw new NotFoundException("That code isn't valid.");
+    if (promo.expiresAt && promo.expiresAt.getTime() <= Date.now()) {
+      throw new BadRequestException('That code has expired.');
+    }
+    if (promo.redeemedCount >= promo.maxRedemptions) {
+      throw new ConflictException(
+        promo.maxRedemptions === 1
+          ? 'That code has already been redeemed.'
+          : 'All spots for this code have been claimed.',
+      );
+    }
+    return { tier: promo.tier, freeMonths: promo.freeMonths };
+  }
+
   // ── Merchant ───────────────────────────────────────────────────────────────
 
   async redeem(

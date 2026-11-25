@@ -56,6 +56,18 @@ export class LifetimeCodeService {
     return !!found;
   }
 
+  /**
+   * What an unclaimed code would unlock, without claiming it — for the public
+   * redeem page. Same validity rules as redeem(); the plan shown is for a
+   * first code (stacking raises it after sign-in).
+   */
+  async preview(rawCode: string): Promise<{ tier: PlanTier }> {
+    const row = await this.prisma.lifetimeCode.findUnique({ where: { code: normalizeCode(rawCode) } });
+    if (!row || row.revokedAt) throw new NotFoundException("That code isn't valid.");
+    if (row.businessId) throw new ConflictException('That code has already been redeemed.');
+    return { tier: tierForCodeCount(1) };
+  }
+
   // ── Merchant ───────────────────────────────────────────────────────────────
 
   async redeem(

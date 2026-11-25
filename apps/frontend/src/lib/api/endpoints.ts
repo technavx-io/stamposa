@@ -32,6 +32,7 @@ import type {
   TransactionRow,
   TransactionTotals,
   QrInfo,
+  RedeemPreview,
   RedeemResult,
   RedemptionRow,
   RedemptionStatus,
@@ -475,6 +476,9 @@ export const publicApi = {
       anonymous: true,
     }),
   plans: () => customerClient.get<Plan[]>('/public/plans', { anonymous: true }),
+  /** What a promo / lifetime-deal code unlocks, checked before sign-in. Doesn't claim it. */
+  checkRedeemCode: (code: string) =>
+    customerClient.post<RedeemPreview>('/public/redeem/check', { code }, { anonymous: true }),
   /**
    * Public — the phone has no session yet. Trades a one-time token from the
    * scanned QR for a fresh merchant session (same envelope shape as

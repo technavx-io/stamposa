@@ -5,6 +5,7 @@ import {
   Get,
   Headers,
   HttpCode,
+  HttpStatus,
   Logger,
   Param,
   Patch,
@@ -14,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { Business, Merchant } from '@prisma/client';
 import { AuditActorType, PlatformAdmin } from '@prisma/client';
 import { Public, CurrentMerchant, Roles } from '../auth/decorators/auth.decorators';
@@ -45,6 +47,7 @@ import {
   PromoBatchCodesDto,
   PromoBatchDto,
   PromoCodeDto,
+  RedeemPreviewDto,
   RedeemRequestDto,
   RevokeLifetimeCodeResultDto,
   RevokeLifetimeCodesDto,
@@ -67,6 +70,35 @@ export class PublicPlansController {
   @ApiOkResponse({ type: PlanDto, isArray: true })
   list(): PlanDto[] {
     return ALL_PLANS.map(toPlanDto);
+  }
+}
+
+/**
+ * Lets the public redeem page (stamposa.com/redeem) show what a code unlocks
+ * before the buyer signs up. Claiming still happens through the signed-in
+ * merchant/subscription/redeem route. Tightly throttled against guessing.
+ */
+@ApiTags('Public')
+@Controller('public/redeem')
+export class PublicRedeemController {
+  constructor(
+    private readonly promo: PromoService,
+    private readonly lifetime: LifetimeCodeService,
+  ) {}
+
+  @Public()
+  @Post('check')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Check a promo or lifetime-deal code without claiming it' })
+  @ApiOkResponse({ type: RedeemPreviewDto })
+  async check(@Body() body: RedeemRequestDto): Promise<RedeemPreviewDto> {
+    if (await this.lifetime.exists(body.code)) {
+      const { tier } = await this.lifetime.preview(body.code);
+      return { kind: 'LIFETIME_DEAL', tier, freeMonths: null, stackable: true };
+    }
+    const { tier, freeMonths } = await this.promo.preview(body.code);
+    return { kind: 'PROMO', tier, freeMonths, stackable: false };
   }
 }
 

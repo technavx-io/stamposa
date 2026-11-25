@@ -545,6 +545,16 @@ export type { Plan, PlanLimits, PlanTier };
 
 export type SubscriptionStatus = 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'EXPIRED';
 
+/** What a code unlocks — from the public redeem check, before sign-in. */
+export interface RedeemPreview {
+  kind: 'LIFETIME_DEAL' | 'PROMO';
+  tier: PlanTier;
+  /** null = lifetime. */
+  freeMonths: number | null;
+  /** More lifetime-deal codes raise the plan. */
+  stackable: boolean;
+}
+
 export interface SubscriptionState {
   plan: PlanTier;
   effectiveTier: PlanTier;

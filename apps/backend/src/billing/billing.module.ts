@@ -5,6 +5,7 @@ import {
   MerchantSubscriptionController,
   PromoAdminController,
   PublicPlansController,
+  PublicRedeemController,
 } from './billing.controller';
 import { DodoService } from './dodo.service';
 import { EntitlementsService } from './entitlements.service';
@@ -21,6 +22,7 @@ import { SubscriptionService } from './subscription.service';
 @Module({
   controllers: [
     PublicPlansController,
+    PublicRedeemController,
     MerchantSubscriptionController,
     DodoWebhookController,
     PromoAdminController,

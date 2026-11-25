@@ -30,6 +30,21 @@ export class RedeemRequestDto {
   code: string;
 }
 
+/** What a code unlocks, shown on the public redeem page before sign-in. */
+export class RedeemPreviewDto {
+  @ApiProperty({ enum: ['LIFETIME_DEAL', 'PROMO'], description: 'Lifetime-deal (AppSumo) code or a promo code' })
+  kind: 'LIFETIME_DEAL' | 'PROMO';
+
+  @ApiProperty({ enum: ['STARTER', 'GROWTH', 'PRO'], description: 'Plan granted (for a first lifetime-deal code)' })
+  tier: PlanTier;
+
+  @ApiProperty({ nullable: true, type: Number, description: 'Free months; null = lifetime' })
+  freeMonths: number | null;
+
+  @ApiProperty({ description: 'More codes of this kind raise the plan' })
+  stackable: boolean;
+}
+
 /** Admin creates a promo code. */
 export class CreatePromoCodeDto {
   @ApiProperty({ example: 'FOUNDERS', description: 'Case-insensitive; stored uppercase' })

@@ -19,12 +19,23 @@ export interface EmailAuthProps {
   allowSignup: boolean;
   /** Bug #3 — when set, show a "Forgot password?" link in login mode. */
   forgotPasswordHref?: string;
+  /** Pre-fills the email field (e.g. from the code-redemption page). */
+  initialEmail?: string;
+  /** Which tab opens first; defaults to sign in. */
+  initialMode?: Mode;
   onAuthenticated: (session: AuthSession) => void;
 }
 
-export function EmailAuth({ role, allowSignup, forgotPasswordHref, onAuthenticated }: EmailAuthProps) {
-  const [mode, setMode] = useState<Mode>('login');
-  const [email, setEmail] = useState('');
+export function EmailAuth({
+  role,
+  allowSignup,
+  forgotPasswordHref,
+  initialEmail,
+  initialMode = 'login',
+  onAuthenticated,
+}: EmailAuthProps) {
+  const [mode, setMode] = useState<Mode>(initialMode);
+  const [email, setEmail] = useState(initialEmail ?? '');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
