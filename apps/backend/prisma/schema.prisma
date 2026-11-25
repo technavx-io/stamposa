@@ -180,6 +180,7 @@ model Business {
   subscription Subscription?
   feedback     Feedback[]
   promoRedemptions PromoRedemption[]
+  lifetimeCodes    LifetimeCode[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -538,6 +539,8 @@ enum PlanTier {
 enum BillingInterval {
   MONTHLY
   YEARLY
+  /// One-time purchase that never renews (AppSumo lifetime codes).
+  LIFETIME
 }
 
 /// TRIALING → on the free trial (entitled as GROWTH). ACTIVE → paid and
@@ -814,4 +817,28 @@ model Lead {
 
   @@index([subscribedAt])
   @@map("leads")
+}
+
+/// A single-use code sold through a lifetime-deal marketplace (AppSumo). Each
+/// code is claimed by at most one business; a business stacks codes to raise
+/// its plan (1 → STARTER, 2 → GROWTH, 3 → PRO) and keeps it forever. A refund
+/// on the marketplace sets revokedAt and the business's tier is recomputed.
+model LifetimeCode {
+  id         String    @id @default(cuid())
+  /// Stored uppercase; compared case-insensitively on redemption.
+  code       String    @unique
+  /// Marketplace the code was issued for, e.g. "APPSUMO".
+  source     String    @default("APPSUMO")
+  /// Free-text label for the generated batch (e.g. the CSV it went out in).
+  batch      String?
+  businessId String?   @map("business_id")
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  redeemedAt DateTime? @map("redeemed_at")
+  /// Set when the marketplace refunds/deactivates the code.
+  revokedAt  DateTime? @map("revoked_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([businessId])
+  @@map("lifetime_codes")
 }

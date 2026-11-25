@@ -63,6 +63,12 @@ export class SubscriptionService {
     if (tier === 'FREE') {
       throw new BadRequestException('The Free plan has no checkout — cancel your plan instead.');
     }
+    const current = await this.prisma.subscription.findUnique({ where: { businessId } });
+    if (current?.interval === 'LIFETIME') {
+      throw new BadRequestException(
+        'You have a lifetime plan. Redeem another code to move up a plan.',
+      );
+    }
     const productId = this.dodo.productId(`${tier}_${interval}`);
     const result = await this.dodo.createSubscriptionCheckout({
       productId,
@@ -120,6 +126,13 @@ export class SubscriptionService {
 
     if (!sub) {
       this.logger.warn(`Webhook ${type} for unknown tenant (biz=${businessId ?? '?'})`);
+      return;
+    }
+
+    // A lifetime plan is owned by LifetimeCodeService; a stray or late gateway
+    // event must never downgrade it.
+    if (sub.interval === 'LIFETIME') {
+      this.logger.warn(`Ignoring ${type} for lifetime-plan business ${sub.businessId}`);
       return;
     }
 

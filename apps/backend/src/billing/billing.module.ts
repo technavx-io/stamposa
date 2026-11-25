@@ -1,12 +1,14 @@
 import { Module } from '@nestjs/common';
 import {
   DodoWebhookController,
+  LifetimeCodeAdminController,
   MerchantSubscriptionController,
   PromoAdminController,
   PublicPlansController,
 } from './billing.controller';
 import { DodoService } from './dodo.service';
 import { EntitlementsService } from './entitlements.service';
+import { LifetimeCodeService } from './lifetime-code.service';
 import { PromoService } from './promo.service';
 import { SubscriptionService } from './subscription.service';
 
@@ -22,8 +24,15 @@ import { SubscriptionService } from './subscription.service';
     MerchantSubscriptionController,
     DodoWebhookController,
     PromoAdminController,
+    LifetimeCodeAdminController,
   ],
-  providers: [SubscriptionService, EntitlementsService, DodoService, PromoService],
+  providers: [
+    SubscriptionService,
+    EntitlementsService,
+    DodoService,
+    PromoService,
+    LifetimeCodeService,
+  ],
   exports: [SubscriptionService, EntitlementsService],
 })
 export class BillingModule {}

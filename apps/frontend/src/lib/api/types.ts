@@ -548,7 +548,8 @@ export interface SubscriptionState {
   effectiveTier: PlanTier;
   effectivePlanName: string;
   status: SubscriptionStatus;
-  interval: 'MONTHLY' | 'YEARLY';
+  /** LIFETIME = AppSumo codes: never renews, raised by stacking codes. */
+  interval: 'MONTHLY' | 'YEARLY' | 'LIFETIME';
   trialEndsAt: string | null;
   trialDaysLeft: number | null;
   currentPeriodEnd: string | null;

@@ -87,7 +87,7 @@ export class SubscriptionStateDto {
   @ApiProperty({ enum: ['TRIALING', 'ACTIVE', 'PAST_DUE', 'CANCELED', 'EXPIRED'] })
   status: SubscriptionStatus;
 
-  @ApiProperty({ enum: ['MONTHLY', 'YEARLY'] })
+  @ApiProperty({ enum: ['MONTHLY', 'YEARLY', 'LIFETIME'] })
   interval: BillingInterval;
 
   @ApiProperty({ nullable: true, type: String, format: 'date-time' })

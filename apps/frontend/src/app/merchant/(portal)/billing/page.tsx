@@ -73,8 +73,12 @@ export default function BillingPage() {
 
   const redeem = useMutation({
     mutationFn: (code: string) => merchantApi.redeemCode(code),
-    onSuccess: async () => {
-      toast.success('Code applied — your free plan is active!');
+    onSuccess: async (state) => {
+      toast.success(
+        state.interval === 'LIFETIME'
+          ? `Code applied. You're on ${state.effectivePlanName} for life.`
+          : 'Code applied — your free plan is active!',
+      );
       await qc.invalidateQueries({ queryKey: ['merchant', 'subscription'] });
     },
     onError: (e) =>
@@ -200,7 +204,7 @@ export default function BillingPage() {
           <PlanGrid
             plans={plans.data}
             currentTier={sub.data?.effectiveTier}
-            defaultInterval={sub.data?.interval ?? 'MONTHLY'}
+            defaultInterval={sub.data?.interval === 'YEARLY' ? 'YEARLY' : 'MONTHLY'}
             renderCta={(plan, interval) => (
               <PlanCta
                 plan={plan}
@@ -243,10 +247,10 @@ function PromoRedeemCard({
         <div className="min-w-0 flex-1">
           <label htmlFor="promo" className="flex items-center gap-1.5 text-[13px] font-medium text-strong">
             <Gift className="size-4 text-brand-600" />
-            Have a promo code?
+            Have a promo or AppSumo code?
           </label>
           <p className="mt-0.5 text-[12.5px] text-muted">
-            Founding-member and partner codes unlock a free run of a plan.
+            Partner codes unlock a plan. AppSumo codes stack: 1 for Starter, 2 for Growth, 3 for Pro.
           </p>
         </div>
         <div className="flex w-full gap-2 sm:w-auto">
@@ -269,10 +273,15 @@ function PromoRedeemCard({
 
 function CurrentPlanCard({ sub }: { sub: SubscriptionState }) {
   const trialing = sub.status === 'TRIALING';
-  const showRenewal = sub.currentPeriodEnd && (sub.status === 'ACTIVE' || sub.status === 'PAST_DUE');
+  const lifetime = sub.interval === 'LIFETIME';
+  const showRenewal =
+    !lifetime && sub.currentPeriodEnd && (sub.status === 'ACTIVE' || sub.status === 'PAST_DUE');
 
+  // A lifetime plan moves up by stacking codes, not by checkout.
   const scrollToPlans = () =>
-    document.getElementById('all-plans')?.scrollIntoView({ behavior: 'smooth' });
+    document
+      .getElementById(lifetime ? 'promo' : 'all-plans')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
   return (
     <Panel className="p-5 sm:p-6">
@@ -283,7 +292,9 @@ function CurrentPlanCard({ sub }: { sub: SubscriptionState }) {
             <h2 className="text-2xl font-semibold tracking-tight text-strong">
               {sub.effectivePlanName}
             </h2>
-            <Badge tone={statusTone[sub.status]}>{statusLabel[sub.status]}</Badge>
+            <Badge tone={statusTone[sub.status]}>
+              {lifetime && sub.status === 'ACTIVE' ? 'Lifetime' : statusLabel[sub.status]}
+            </Badge>
           </div>
         </div>
         {sub.effectiveTier !== 'PRO' && (
@@ -293,6 +304,17 @@ function CurrentPlanCard({ sub }: { sub: SubscriptionState }) {
           </Button>
         )}
       </div>
+
+      {lifetime && sub.status === 'ACTIVE' && (
+        <div className="mt-5 border-t border-line-soft pt-4 text-[13.5px]">
+          <p className="flex items-center gap-2 text-body">
+            <Gift className="size-4 shrink-0 text-brand-600" />
+            {sub.effectiveTier === 'PRO'
+              ? 'Lifetime plan from AppSumo. No renewals, no charges.'
+              : 'Lifetime plan from AppSumo. Redeem another code below to move up a plan.'}
+          </p>
+        </div>
+      )}
 
       {(trialing || showRenewal || sub.cancelAtPeriodEnd) && (
         <div className="mt-5 space-y-2 border-t border-line-soft pt-4 text-[13.5px]">
@@ -355,6 +377,18 @@ function PlanCta({
 }) {
   // The current plan renders its own "Current plan" badge inside PlanGrid.
   if (sub && plan.tier === sub.effectiveTier) return null;
+
+  // Lifetime (AppSumo) plans have no checkout or cancel: higher tiers are
+  // reached by stacking codes, lower ones don't apply.
+  if (sub?.interval === 'LIFETIME' && sub.status === 'ACTIVE') {
+    const more = tierRank(plan.tier) - tierRank(sub.effectiveTier);
+    if (more <= 0) return null;
+    return (
+      <p className="text-center text-[13px] text-muted">
+        Redeem {more} more AppSumo {more === 1 ? 'code' : 'codes'}
+      </p>
+    );
+  }
 
   // Billing not configured yet → keep a working "contact us" path.
   if (sub && !sub.billingEnabled) {

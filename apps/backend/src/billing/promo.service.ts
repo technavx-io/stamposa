@@ -73,6 +73,10 @@ export class PromoService {
 
     // Don't clobber a live paid subscription with a free grant.
     const current = await this.prisma.subscription.findUnique({ where: { businessId } });
+    // A timed promo would overwrite a lifetime plan and expire it to Free.
+    if (current?.interval === 'LIFETIME') {
+      throw new ConflictException('You already have a lifetime plan, so this code isn’t needed.');
+    }
     if (current?.gatewaySubscriptionId) {
       throw new ConflictException(
         'You already have a paid subscription — cancel it before redeeming a code.',

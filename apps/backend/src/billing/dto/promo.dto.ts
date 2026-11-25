@@ -1,6 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { PlanTier, PromoCode } from '@prisma/client';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
   IsBoolean,
   IsIn,
   IsInt,
@@ -82,4 +85,52 @@ export class PromoCodeDto {
       createdAt: p.createdAt,
     };
   }
+}
+
+// ── Lifetime (AppSumo) codes ────────────────────────────────────────────────
+
+/** Admin mints a batch of single-use lifetime codes. */
+export class GenerateLifetimeCodesDto {
+  @ApiProperty({ example: 1000, description: 'How many codes to mint (AppSumo needs 1,000–10,000)' })
+  @IsInt()
+  @Min(1)
+  @Max(10000)
+  count: number;
+
+  @ApiProperty({ required: false, example: 'appsumo-2026-11', description: 'Label for this batch' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  batch?: string;
+}
+
+export class GenerateLifetimeCodesResponseDto {
+  @ApiProperty() batch: string;
+  @ApiProperty({ type: String, isArray: true }) codes: string[];
+}
+
+/** Admin revokes codes AppSumo reports as refunded. */
+export class RevokeLifetimeCodesDto {
+  @ApiProperty({ type: String, isArray: true })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(1000)
+  @IsString({ each: true })
+  @MaxLength(40, { each: true })
+  codes: string[];
+}
+
+export class RevokeLifetimeCodeResultDto {
+  @ApiProperty() code: string;
+  @ApiProperty({ enum: ['revoked', 'already_revoked', 'not_found'] })
+  status: 'revoked' | 'already_revoked' | 'not_found';
+  @ApiProperty({ nullable: true, type: String }) businessId: string | null;
+  @ApiProperty({ nullable: true, enum: ['FREE', 'STARTER', 'GROWTH', 'PRO'] }) newTier: PlanTier | null;
+}
+
+export class LifetimeCodeSummaryDto {
+  @ApiProperty() total: number;
+  @ApiProperty() redeemed: number;
+  @ApiProperty() revoked: number;
+  @ApiProperty() available: number;
 }

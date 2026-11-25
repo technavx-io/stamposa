@@ -35,13 +35,19 @@ import {
 } from './dto/subscription.dto';
 import {
   CreatePromoCodeDto,
+  GenerateLifetimeCodesDto,
+  GenerateLifetimeCodesResponseDto,
+  LifetimeCodeSummaryDto,
   PromoCodeDto,
   RedeemRequestDto,
+  RevokeLifetimeCodeResultDto,
+  RevokeLifetimeCodesDto,
   SetPromoActiveDto,
 } from './dto/promo.dto';
 import { DodoWebhookEvent, SubscriptionService } from './subscription.service';
 import { DodoService } from './dodo.service';
 import { PromoService } from './promo.service';
+import { LifetimeCodeService } from './lifetime-code.service';
 
 type MerchantWithBusiness = Merchant & { business: Business | null };
 
@@ -67,6 +73,7 @@ export class MerchantSubscriptionController {
   constructor(
     private readonly subscriptions: SubscriptionService,
     private readonly promo: PromoService,
+    private readonly lifetime: LifetimeCodeService,
   ) {}
 
   @Get()
@@ -101,17 +108,21 @@ export class MerchantSubscriptionController {
   }
 
   @Post('redeem')
-  @ApiOperation({ summary: 'Redeem a promo code for a free plan period' })
+  @ApiOperation({
+    summary: 'Redeem a promo code (timed free plan) or a lifetime code (AppSumo, stackable)',
+  })
   @ApiOkResponse({ type: SubscriptionStateDto })
-  redeem(
+  async redeem(
     @CurrentMerchant() merchant: MerchantWithBusiness,
     @Body() body: RedeemRequestDto,
   ): Promise<SubscriptionStateDto> {
-    return this.promo.redeem(
-      requireBusiness(merchant.business).id,
-      body.code,
-      this.subscriptions.billingEnabled,
-    );
+    const businessId = requireBusiness(merchant.business).id;
+    const billingEnabled = this.subscriptions.billingEnabled;
+    // One box in the UI takes both kinds; lifetime codes are looked up first.
+    if (await this.lifetime.exists(body.code)) {
+      return this.lifetime.redeem(businessId, body.code, billingEnabled);
+    }
+    return this.promo.redeem(businessId, body.code, billingEnabled);
   }
 }
 
@@ -240,5 +251,78 @@ export class DodoWebhookController {
 
     await this.subscriptions.applyWebhookEvent(event);
     return { received: true };
+  }
+}
+
+/** Lifetime-deal (AppSumo) code management for platform operators. */
+@ApiTags('Admin · Billing')
+@ApiBearerAuth()
+@AdminRoute()
+@RequireCapability('promos.manage')
+@Controller('admin/lifetime-codes')
+export class LifetimeCodeAdminController {
+  constructor(
+    private readonly lifetime: LifetimeCodeService,
+    private readonly audit: AuditService,
+  ) {}
+
+  @Get('summary')
+  @ApiOperation({ summary: 'Counts of lifetime codes: total, redeemed, revoked, available' })
+  @ApiOkResponse({ type: LifetimeCodeSummaryDto })
+  summary(): Promise<LifetimeCodeSummaryDto> {
+    return this.lifetime.summary();
+  }
+
+  @Post('generate')
+  @ApiOperation({ summary: 'Mint a batch of single-use lifetime codes for the AppSumo CSV' })
+  @ApiOkResponse({ type: GenerateLifetimeCodesResponseDto })
+  async generate(
+    @CurrentAdmin() admin: PlatformAdmin,
+    @RequestContext() meta: { ipAddress: string | null; userAgent: string | null },
+    @Body() dto: GenerateLifetimeCodesDto,
+  ): Promise<GenerateLifetimeCodesResponseDto> {
+    const batch = dto.batch?.trim() || `appsumo-${new Date().toISOString().slice(0, 10)}`;
+    const codes = await this.lifetime.generate(dto.count, batch);
+    await this.audit.record({
+      actorType: AuditActorType.ADMIN,
+      adminId: admin.id,
+      actorLabel: admin.email,
+      action: 'lifetime_codes.generated',
+      targetType: 'lifetime_code_batch',
+      targetId: batch,
+      targetLabel: batch,
+      metadata: { requested: dto.count, created: codes.length },
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+    });
+    return { batch, codes };
+  }
+
+  @Post('revoke')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Revoke refunded codes and recompute each holder\'s plan' })
+  @ApiOkResponse({ type: RevokeLifetimeCodeResultDto, isArray: true })
+  async revoke(
+    @CurrentAdmin() admin: PlatformAdmin,
+    @RequestContext() meta: { ipAddress: string | null; userAgent: string | null },
+    @Body() dto: RevokeLifetimeCodesDto,
+  ): Promise<RevokeLifetimeCodeResultDto[]> {
+    const results = await this.lifetime.revoke(dto.codes);
+    await this.audit.record({
+      actorType: AuditActorType.ADMIN,
+      adminId: admin.id,
+      actorLabel: admin.email,
+      action: 'lifetime_codes.revoked',
+      targetType: 'lifetime_code_batch',
+      targetId: null,
+      targetLabel: `${results.filter((r) => r.status === 'revoked').length} codes`,
+      metadata: {
+        revoked: results.filter((r) => r.status === 'revoked').map((r) => r.code),
+        affectedBusinesses: [...new Set(results.map((r) => r.businessId).filter(Boolean))],
+      },
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+    });
+    return results;
   }
 }
