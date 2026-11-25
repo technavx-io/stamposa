@@ -4,10 +4,30 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { PlanTier, Prisma, PromoCode } from '@prisma/client';
+import { PlanTier, Prisma, PromoBatch, PromoCode } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { SubscriptionStateDto } from './dto/subscription.dto';
+import { generateCode } from './lifetime-code.service';
 import { toStateDto } from './subscription.service';
+
+/** Most codes one batch can hold. */
+export const MAX_BATCH_CODES = 5000;
+
+/** Prefixes that would be mistaken for another kind of code. */
+const RESERVED_PREFIXES = ['SUMO'];
+
+export interface PromoBatchSummary {
+  batch: PromoBatch;
+  redeemedCount: number;
+  activeCount: number;
+}
+
+export interface PromoBatchCode {
+  code: string;
+  active: boolean;
+  redeemedAt: Date | null;
+  businessName: string | null;
+}
 
 /**
  * Redeemable promo codes that grant a business a free run of a plan (e.g. a
@@ -45,8 +65,134 @@ export class PromoService {
     });
   }
 
+  /** Single (shared) codes only; batch codes are listed per batch. */
   list(): Promise<PromoCode[]> {
-    return this.prisma.promoCode.findMany({ orderBy: { createdAt: 'desc' } });
+    return this.prisma.promoCode.findMany({
+      where: { batchId: null },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  /**
+   * "Multiple codes": mint `count` unique one-use codes that share a plan,
+   * free period and expiry. Each is an ordinary PromoCode capped at one
+   * redemption, so redeeming one goes through exactly the same path as a
+   * single code.
+   */
+  async createBatch(input: {
+    label: string;
+    prefix?: string | null;
+    count: number;
+    tier: PlanTier;
+    freeMonths: number;
+    expiresAt?: Date | null;
+  }): Promise<{ batch: PromoBatch; codes: string[] }> {
+    if (input.count < 1 || input.count > MAX_BATCH_CODES) {
+      throw new BadRequestException(`A batch can hold between 1 and ${MAX_BATCH_CODES} codes.`);
+    }
+    const prefix = batchPrefix(input.prefix, input.label);
+
+    return this.prisma.$transaction(
+      async (tx) => {
+        const batch = await tx.promoBatch.create({
+          data: {
+            label: input.label.trim(),
+            prefix,
+            tier: input.tier,
+            freeMonths: input.freeMonths,
+            codeCount: input.count,
+            expiresAt: input.expiresAt ?? null,
+          },
+        });
+
+        // 60 random bits per code make a clash practically impossible, but
+        // skipDuplicates plus a top-up keeps the count exact if one happens.
+        const codes: string[] = [];
+        while (codes.length < input.count) {
+          const fresh = new Set<string>();
+          while (fresh.size < input.count - codes.length) fresh.add(generateCode(prefix));
+          await tx.promoCode.createMany({
+            data: [...fresh].map((code) => ({
+              code,
+              tier: input.tier,
+              freeMonths: input.freeMonths,
+              maxRedemptions: 1,
+              expiresAt: input.expiresAt ?? null,
+              batchId: batch.id,
+            })),
+            skipDuplicates: true,
+          });
+          const stored = await tx.promoCode.findMany({
+            where: { batchId: batch.id, code: { in: [...fresh] } },
+            select: { code: true },
+          });
+          codes.push(...stored.map((c) => c.code));
+        }
+        return { batch, codes };
+      },
+      { timeout: 30_000 },
+    );
+  }
+
+  async listBatches(): Promise<PromoBatchSummary[]> {
+    const batches = await this.prisma.promoBatch.findMany({ orderBy: { createdAt: 'desc' } });
+    if (batches.length === 0) return [];
+    const ids = batches.map((b) => b.id);
+    const [redeemed, active] = await Promise.all([
+      this.prisma.promoCode.groupBy({
+        by: ['batchId'],
+        where: { batchId: { in: ids }, redeemedCount: { gt: 0 } },
+        _count: { _all: true },
+      }),
+      this.prisma.promoCode.groupBy({
+        by: ['batchId'],
+        where: { batchId: { in: ids }, active: true },
+        _count: { _all: true },
+      }),
+    ]);
+    const count = (rows: typeof redeemed, id: string) =>
+      rows.find((r) => r.batchId === id)?._count._all ?? 0;
+    return batches.map((batch) => ({
+      batch,
+      redeemedCount: count(redeemed, batch.id),
+      activeCount: count(active, batch.id),
+    }));
+  }
+
+  /** Every code in a batch with who redeemed it — for the CSV download. */
+  async batchCodes(batchId: string): Promise<{ batch: PromoBatch; codes: PromoBatchCode[] }> {
+    const batch = await this.prisma.promoBatch.findUnique({ where: { id: batchId } });
+    if (!batch) throw new NotFoundException('Batch not found.');
+    const codes = await this.prisma.promoCode.findMany({
+      where: { batchId },
+      orderBy: { code: 'asc' },
+      select: {
+        code: true,
+        active: true,
+        redemptions: {
+          select: { redeemedAt: true, business: { select: { name: true } } },
+          take: 1,
+        },
+      },
+    });
+    return {
+      batch,
+      codes: codes.map((c) => ({
+        code: c.code,
+        active: c.active,
+        redeemedAt: c.redemptions[0]?.redeemedAt ?? null,
+        businessName: c.redemptions[0]?.business.name ?? null,
+      })),
+    };
+  }
+
+  /** Switch every code in a batch on or off. Already-redeemed grants are unaffected. */
+  async setBatchActive(batchId: string, active: boolean): Promise<PromoBatchSummary> {
+    const batch = await this.prisma.promoBatch.findUnique({ where: { id: batchId } });
+    if (!batch) throw new NotFoundException('Batch not found.');
+    await this.prisma.promoCode.updateMany({ where: { batchId }, data: { active } });
+    const summary = (await this.listBatches()).find((b) => b.batch.id === batchId);
+    return summary!;
   }
 
   async setActive(id: string, active: boolean): Promise<PromoCode> {
@@ -126,6 +272,23 @@ export class PromoService {
     const sub = await this.prisma.subscription.findUnique({ where: { businessId } });
     return toStateDto(sub, billingEnabled);
   }
+}
+
+/**
+ * The first block of every code in a batch: the admin's choice, or derived
+ * from the batch name ("Diwali influencers" → "DIWALIINFLU").
+ */
+export function batchPrefix(prefix: string | null | undefined, label: string): string {
+  const clean = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const derived = clean(label).slice(0, 10);
+  const result = prefix?.trim() ? clean(prefix) : derived.length >= 2 ? derived : 'PROMO';
+  if (result.length < 2 || result.length > 12) {
+    throw new BadRequestException('The code prefix must be 2–12 letters or numbers.');
+  }
+  if (RESERVED_PREFIXES.includes(result)) {
+    throw new BadRequestException(`"${result}" is reserved for lifetime codes — pick another prefix.`);
+  }
+  return result;
 }
 
 /** Codes are stored and compared uppercase, trimmed. */

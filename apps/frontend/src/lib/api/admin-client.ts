@@ -23,6 +23,8 @@ import type {
   Lead,
   LeadsSummary,
   MerchantFilter,
+  PromoBatch,
+  PromoBatchCode,
   PromoCode,
 } from './admin-types';
 import type { Paginated } from './types';
@@ -149,7 +151,12 @@ export const adminApi = {
   dashboard: () => client.request<AdminDashboard>('/admin/dashboard'),
 
   // Merchants
-  merchants: (params: { filter?: MerchantFilter; search?: string; page?: number; limit?: number }) =>
+  merchants: (params: {
+    filter?: MerchantFilter;
+    search?: string;
+    page?: number;
+    limit?: number;
+  }) =>
     client.request<Paginated<AdminMerchantRow>>(
       `/admin/merchants?${qs({
         filter: params.filter,
@@ -248,6 +255,28 @@ export const adminApi = {
   }) => client.request<PromoCode>('/admin/promo-codes', { method: 'POST', body: input }),
   setPromoActive: (id: string, active: boolean) =>
     client.request<PromoCode>(`/admin/promo-codes/${id}`, { method: 'PATCH', body: { active } }),
+  promoBatches: () => client.request<PromoBatch[]>('/admin/promo-codes/batches'),
+  createPromoBatch: (input: {
+    label: string;
+    prefix?: string;
+    count: number;
+    tier: 'STARTER' | 'GROWTH' | 'PRO';
+    freeMonths: number;
+    expiresAt?: string;
+  }) =>
+    client.request<{ batch: PromoBatch; codes: string[] }>('/admin/promo-codes/batches', {
+      method: 'POST',
+      body: input,
+    }),
+  promoBatchCodes: (id: string) =>
+    client.request<{ batch: PromoBatch; codes: PromoBatchCode[] }>(
+      `/admin/promo-codes/batches/${id}/codes`,
+    ),
+  setPromoBatchActive: (id: string, active: boolean) =>
+    client.request<PromoBatch>(`/admin/promo-codes/batches/${id}`, {
+      method: 'PATCH',
+      body: { active },
+    }),
 
   // Health
   health: () => client.request<AdminHealth>('/admin/health'),

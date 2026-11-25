@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Ticket } from 'lucide-react';
+import { Copy, Download, Layers, Ticket } from 'lucide-react';
 import { toast } from 'sonner';
 import { ApiError } from '@/lib/api/client';
 import { adminApi } from '@/lib/api/admin-client';
-import type { PromoCode } from '@/lib/api/admin-types';
-import { formatDate } from '@stamposa/ui/lib/utils';
+import type { PromoBatch, PromoBatchCode, PromoCode } from '@/lib/api/admin-types';
+import { cn, formatDate } from '@stamposa/ui/lib/utils';
 import { Card, EmptyRow, Pill } from '@/components/admin/admin-ui';
 import { Button } from '@stamposa/ui/components/button';
 import { Modal } from '@/components/ui/modal';
@@ -18,45 +18,121 @@ const inputCls =
   'h-10 w-full rounded-lg border border-zinc-300 px-3 text-sm focus:border-brand-500 focus:outline-2 focus:outline-brand-600/20';
 
 type Tier = 'STARTER' | 'GROWTH' | 'PRO';
+type Mode = 'single' | 'multiple';
+
+interface FormState {
+  mode: Mode;
+  code: string;
+  label: string;
+  prefix: string;
+  count: number;
+  tier: Tier;
+  freeMonths: number;
+  maxRedemptions: number;
+  expiresAt: string;
+}
+
+const EMPTY_FORM: FormState = {
+  mode: 'single',
+  code: '',
+  label: '',
+  prefix: '',
+  count: 50,
+  tier: 'GROWTH',
+  freeMonths: 6,
+  maxRedemptions: 30,
+  expiresAt: '',
+};
+
+const MAX_BATCH = 5000;
+
+const errorText = (e: unknown, fallback: string) => (e instanceof ApiError ? e.message : fallback);
 
 export default function PromoCodesPage() {
   const qc = useQueryClient();
   const [addOpen, setAddOpen] = useState(false);
-  const [form, setForm] = useState<{
-    code: string;
-    tier: Tier;
-    freeMonths: number;
-    maxRedemptions: number;
-    expiresAt: string;
-  }>({ code: '', tier: 'GROWTH', freeMonths: 6, maxRedemptions: 30, expiresAt: '' });
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [minted, setMinted] = useState<{ batch: PromoBatch; codes: string[] } | null>(null);
 
   const codes = useQuery({ queryKey: ['admin', 'promo-codes'], queryFn: adminApi.promoCodes });
+  const batches = useQuery({
+    queryKey: ['admin', 'promo-batches'],
+    queryFn: adminApi.promoBatches,
+  });
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: ['admin', 'promo-codes'] });
+  const invalidate = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: ['admin', 'promo-codes'] }),
+      qc.invalidateQueries({ queryKey: ['admin', 'promo-batches'] }),
+    ]);
 
-  const create = useMutation({
+  const expiresAt = form.expiresAt ? new Date(form.expiresAt).toISOString() : undefined;
+
+  const createSingle = useMutation({
     mutationFn: () =>
       adminApi.createPromoCode({
         code: form.code.trim(),
         tier: form.tier,
         freeMonths: form.freeMonths,
         maxRedemptions: form.maxRedemptions,
-        expiresAt: form.expiresAt ? new Date(form.expiresAt).toISOString() : undefined,
+        expiresAt,
       }),
     onSuccess: async () => {
       toast.success('Promo code created');
       setAddOpen(false);
-      setForm({ code: '', tier: 'GROWTH', freeMonths: 6, maxRedemptions: 30, expiresAt: '' });
+      setForm(EMPTY_FORM);
       await invalidate();
     },
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Could not create the code.'),
+    onError: (e) => toast.error(errorText(e, 'Could not create the code.')),
+  });
+
+  const createBatch = useMutation({
+    mutationFn: () =>
+      adminApi.createPromoBatch({
+        label: form.label.trim(),
+        prefix: form.prefix.trim() || undefined,
+        count: form.count,
+        tier: form.tier,
+        freeMonths: form.freeMonths,
+        expiresAt,
+      }),
+    onSuccess: async (result) => {
+      setAddOpen(false);
+      setForm(EMPTY_FORM);
+      setMinted(result);
+      await invalidate();
+    },
+    onError: (e) => toast.error(errorText(e, 'Could not create the codes.')),
   });
 
   const toggle = useMutation({
     mutationFn: (c: PromoCode) => adminApi.setPromoActive(c.id, !c.active),
     onSuccess: async () => await invalidate(),
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Could not update the code.'),
+    onError: (e) => toast.error(errorText(e, 'Could not update the code.')),
   });
+
+  const toggleBatch = useMutation({
+    mutationFn: (b: PromoBatch) => adminApi.setPromoBatchActive(b.id, b.activeCount === 0),
+    onSuccess: async (b) => {
+      toast.success(
+        b.activeCount ? `“${b.label}” codes switched on` : `“${b.label}” codes switched off`,
+      );
+      await invalidate();
+    },
+    onError: (e) => toast.error(errorText(e, 'Could not update the batch.')),
+  });
+
+  const exportBatch = useMutation({
+    mutationFn: (b: PromoBatch) => adminApi.promoBatchCodes(b.id),
+    onSuccess: ({ batch, codes: rows }) => downloadCsv(batch, rows),
+    onError: (e) => toast.error(errorText(e, 'Could not download the codes.')),
+  });
+
+  const submitting = createSingle.isPending || createBatch.isPending;
+  const canSubmit =
+    form.mode === 'single'
+      ? form.code.trim().length >= 3
+      : form.label.trim().length >= 2 && form.count >= 1 && form.count <= MAX_BATCH;
 
   return (
     <>
@@ -64,32 +140,38 @@ export default function PromoCodesPage() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-900">Promo codes</h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            Codes that grant a business a free run of a plan — capped by a total redemption limit.
+            Codes that grant a business a free run of a plan — one shared code, or a batch of unique
+            one-use codes.
           </p>
         </div>
         <Button variant="brand" onClick={() => setAddOpen(true)}>
-          <Ticket className="size-4" /> New code
+          <Ticket className="size-4" /> New promo code
         </Button>
       </div>
 
+      <h2 className="mb-2 text-sm font-semibold text-slate-700">Single codes</h2>
       <Card>
         {codes.isPending ? (
           <div className="flex h-40 items-center justify-center">
             <Spinner className="size-6" />
           </div>
         ) : codes.isError ? (
-          <LoadError className="border-0" error={codes.error} onRetry={() => void codes.refetch()} />
+          <LoadError
+            className="border-0"
+            error={codes.error}
+            onRetry={() => void codes.refetch()}
+          />
         ) : !codes.data || codes.data.length === 0 ? (
-          <EmptyRow>No promo codes yet.</EmptyRow>
+          <EmptyRow>No single codes yet.</EmptyRow>
         ) : (
           <ul className="divide-y divide-slate-50">
             {codes.data.map((c) => {
               const full = c.redeemedCount >= c.maxRedemptions;
-              const expired = c.expiresAt ? new Date(c.expiresAt).getTime() <= Date.now() : false;
+              const expired = isExpired(c.expiresAt);
               return (
                 <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5">
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-sm font-semibold tracking-wide text-slate-900">
                         {c.code}
                       </span>
@@ -125,33 +207,203 @@ export default function PromoCodesPage() {
         )}
       </Card>
 
+      <h2 className="mb-2 mt-8 text-sm font-semibold text-slate-700">Code batches</h2>
+      <Card>
+        {batches.isPending ? (
+          <div className="flex h-32 items-center justify-center">
+            <Spinner className="size-6" />
+          </div>
+        ) : batches.isError ? (
+          <LoadError
+            className="border-0"
+            error={batches.error}
+            onRetry={() => void batches.refetch()}
+          />
+        ) : !batches.data || batches.data.length === 0 ? (
+          <EmptyRow>
+            No batches yet. Choose “Multiple codes” to create unique one-use codes for partners or
+            influencers.
+          </EmptyRow>
+        ) : (
+          <ul className="divide-y divide-slate-50">
+            {batches.data.map((b) => {
+              const off = b.activeCount === 0;
+              return (
+                <li key={b.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-slate-900">{b.label}</span>
+                      <span className="font-mono text-[12px] text-slate-500">
+                        {b.prefix}-XXXX-XXXX-XXXX
+                      </span>
+                      <Pill tone="indigo">{b.tier}</Pill>
+                      <Pill tone="slate">{b.freeMonths} mo free</Pill>
+                      {off && <Pill tone="red">Disabled</Pill>}
+                      {!off && b.activeCount < b.codeCount && (
+                        <Pill tone="amber">{b.codeCount - b.activeCount} disabled</Pill>
+                      )}
+                      {isExpired(b.expiresAt) && <Pill tone="amber">Expired</Pill>}
+                    </div>
+                    <p className="mt-1 text-[12.5px] text-slate-500">
+                      {b.codeCount} one-use codes · created {formatDate(b.createdAt)}
+                      {b.expiresAt ? ` · expires ${formatDate(b.expiresAt)}` : ''}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-medium text-slate-900 tabular-nums">
+                      {b.redeemedCount} / {b.codeCount}
+                    </p>
+                    <p className="text-[12px] text-slate-500">redeemed</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => exportBatch.mutate(b)}
+                      loading={exportBatch.isPending && exportBatch.variables?.id === b.id}
+                    >
+                      <Download className="size-4" /> CSV
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={toggleBatch.isPending}
+                      onClick={() => {
+                        const verb = off ? 'Switch on' : 'Switch off';
+                        if (
+                          window.confirm(
+                            `${verb} all ${b.codeCount} codes in “${b.label}”? Businesses that already redeemed keep their free period.`,
+                          )
+                        ) {
+                          toggleBatch.mutate(b);
+                        }
+                      }}
+                    >
+                      {off ? 'Enable all' : 'Disable all'}
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
+
       <Modal
         open={addOpen}
         onClose={() => setAddOpen(false)}
         title="New promo code"
-        description="Businesses enter this on their billing screen to unlock the free period."
+        description="Businesses enter the code on their billing screen to unlock the free period."
       >
         <form
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
-            create.mutate();
+            if (!canSubmit) return;
+            if (form.mode === 'single') createSingle.mutate();
+            else createBatch.mutate();
           }}
         >
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-zinc-700">Code</label>
-            <input
-              required
-              value={form.code}
-              onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
-              placeholder="FOUNDERS"
-              className={`${inputCls} font-mono uppercase tracking-wide`}
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Code type">
+            <ModeOption
+              active={form.mode === 'single'}
+              onClick={() => setForm({ ...form, mode: 'single' })}
+              icon={<Ticket className="size-4" />}
+              title="Single code"
+              hint="One shared code, used up to a limit"
+            />
+            <ModeOption
+              active={form.mode === 'multiple'}
+              onClick={() => setForm({ ...form, mode: 'multiple' })}
+              icon={<Layers className="size-4" />}
+              title="Multiple codes"
+              hint="Unique codes, each works once"
             />
           </div>
+
+          {form.mode === 'single' ? (
+            <div className="space-y-1.5">
+              <label htmlFor="promo-code" className="text-sm font-medium text-zinc-700">
+                Code
+              </label>
+              <input
+                id="promo-code"
+                required
+                value={form.code}
+                onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
+                placeholder="FOUNDERS"
+                maxLength={40}
+                className={`${inputCls} font-mono uppercase tracking-wide`}
+              />
+            </div>
+          ) : (
+            <>
+              <div className="space-y-1.5">
+                <label htmlFor="promo-label" className="text-sm font-medium text-zinc-700">
+                  Batch name
+                </label>
+                <input
+                  id="promo-label"
+                  required
+                  value={form.label}
+                  onChange={(e) => setForm({ ...form, label: e.target.value })}
+                  placeholder="Diwali influencers"
+                  maxLength={60}
+                  className={inputCls}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label htmlFor="promo-prefix" className="text-sm font-medium text-zinc-700">
+                    Code prefix <span className="font-normal text-zinc-400">(optional)</span>
+                  </label>
+                  <input
+                    id="promo-prefix"
+                    value={form.prefix}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        prefix: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''),
+                      })
+                    }
+                    placeholder={previewPrefix(form)}
+                    maxLength={12}
+                    className={`${inputCls} font-mono uppercase tracking-wide`}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="promo-count" className="text-sm font-medium text-zinc-700">
+                    Number of codes
+                  </label>
+                  <input
+                    id="promo-count"
+                    type="number"
+                    min={1}
+                    max={MAX_BATCH}
+                    required
+                    value={form.count}
+                    onChange={(e) => setForm({ ...form, count: Number(e.target.value) })}
+                    className={inputCls}
+                  />
+                </div>
+              </div>
+              <p className="rounded-lg bg-slate-50 px-3 py-2 text-[12.5px] text-slate-600">
+                Codes look like{' '}
+                <span className="font-mono font-medium text-slate-900">
+                  {previewPrefix(form)}-7KQ4-XM2P-9HTA
+                </span>
+                . Each one works for a single business — download them as a CSV after creating.
+              </p>
+            </>
+          )}
+
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-zinc-700">Plan</label>
+              <label htmlFor="promo-tier" className="text-sm font-medium text-zinc-700">
+                Plan
+              </label>
               <select
+                id="promo-tier"
                 value={form.tier}
                 onChange={(e) => setForm({ ...form, tier: e.target.value as Tier })}
                 className={`${inputCls} bg-white`}
@@ -162,8 +414,11 @@ export default function PromoCodesPage() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-zinc-700">Free months</label>
+              <label htmlFor="promo-months" className="text-sm font-medium text-zinc-700">
+                Free months
+              </label>
               <input
+                id="promo-months"
                 type="number"
                 min={1}
                 max={36}
@@ -175,20 +430,28 @@ export default function PromoCodesPage() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
+            {form.mode === 'single' && (
+              <div className="space-y-1.5">
+                <label htmlFor="promo-max" className="text-sm font-medium text-zinc-700">
+                  Max redemptions
+                </label>
+                <input
+                  id="promo-max"
+                  type="number"
+                  min={1}
+                  required
+                  value={form.maxRedemptions}
+                  onChange={(e) => setForm({ ...form, maxRedemptions: Number(e.target.value) })}
+                  className={inputCls}
+                />
+              </div>
+            )}
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-zinc-700">Max redemptions</label>
+              <label htmlFor="promo-expires" className="text-sm font-medium text-zinc-700">
+                Expires (optional)
+              </label>
               <input
-                type="number"
-                min={1}
-                required
-                value={form.maxRedemptions}
-                onChange={(e) => setForm({ ...form, maxRedemptions: Number(e.target.value) })}
-                className={inputCls}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-zinc-700">Expires (optional)</label>
-              <input
+                id="promo-expires"
                 type="date"
                 value={form.expiresAt}
                 onChange={(e) => setForm({ ...form, expiresAt: e.target.value })}
@@ -200,12 +463,153 @@ export default function PromoCodesPage() {
             <Button type="button" variant="ghost" onClick={() => setAddOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="brand" disabled={create.isPending || !form.code.trim()}>
-              {create.isPending ? 'Creating…' : 'Create code'}
+            <Button type="submit" variant="brand" disabled={!canSubmit} loading={submitting}>
+              {form.mode === 'single'
+                ? 'Create code'
+                : `Create ${form.count > 0 ? form.count.toLocaleString() : ''} codes`}
             </Button>
           </div>
         </form>
       </Modal>
+
+      <Modal
+        open={!!minted}
+        onClose={() => setMinted(null)}
+        title={minted ? `${minted.codes.length.toLocaleString()} codes created` : 'Codes created'}
+        description={
+          minted
+            ? `“${minted.batch.label}” · ${minted.batch.tier} free for ${minted.batch.freeMonths} months. Each code works once.`
+            : undefined
+        }
+      >
+        {minted && (
+          <div className="space-y-4">
+            <ul className="max-h-48 space-y-1 overflow-y-auto rounded-lg bg-slate-50 p-3 font-mono text-[13px] text-slate-800">
+              {minted.codes.slice(0, 8).map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+              {minted.codes.length > 8 && (
+                <li className="font-sans text-slate-500">
+                  …and {minted.codes.length - 8} more in the CSV
+                </li>
+              )}
+            </ul>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  void navigator.clipboard.writeText(minted.codes.join('\n'));
+                  toast.success('Codes copied');
+                }}
+              >
+                <Copy className="size-4" /> Copy all
+              </Button>
+              <Button
+                variant="brand"
+                onClick={() =>
+                  downloadCsv(
+                    minted.batch,
+                    minted.codes.map((code) => ({
+                      code,
+                      active: true,
+                      redeemedAt: null,
+                      businessName: null,
+                    })),
+                  )
+                }
+              >
+                <Download className="size-4" /> Download CSV
+              </Button>
+            </div>
+            <p className="text-[12.5px] text-slate-500">
+              You can download this list again any time from Code batches.
+            </p>
+          </div>
+        )}
+      </Modal>
     </>
   );
+}
+
+function ModeOption({
+  active,
+  onClick,
+  icon,
+  title,
+  hint,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  title: string;
+  hint: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={active}
+      onClick={onClick}
+      className={cn(
+        'rounded-xl border p-3 text-left transition-colors',
+        active
+          ? 'border-brand-600 bg-brand-50 ring-1 ring-brand-600'
+          : 'border-zinc-200 hover:bg-zinc-50',
+      )}
+    >
+      <span
+        className={cn(
+          'flex items-center gap-1.5 text-sm font-semibold',
+          active ? 'text-brand-700' : 'text-slate-900',
+        )}
+      >
+        {icon}
+        {title}
+      </span>
+      <span className="mt-0.5 block text-[12px] text-slate-500">{hint}</span>
+    </button>
+  );
+}
+
+function isExpired(iso: string | null): boolean {
+  return iso ? new Date(iso).getTime() <= Date.now() : false;
+}
+
+/** Mirrors the API's prefix rule so the preview matches the real codes. */
+function previewPrefix(form: FormState): string {
+  if (form.prefix) return form.prefix;
+  const derived = form.label
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 10);
+  return derived.length >= 2 ? derived : 'PROMO';
+}
+
+function downloadCsv(batch: PromoBatch, rows: PromoBatchCode[]) {
+  const cell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  const lines = [
+    ['code', 'plan', 'free_months', 'expires', 'status', 'redeemed_by', 'redeemed_at'].join(','),
+    ...rows.map((r) =>
+      [
+        r.code,
+        batch.tier,
+        String(batch.freeMonths),
+        batch.expiresAt ? batch.expiresAt.slice(0, 10) : '',
+        r.redeemedAt ? 'redeemed' : r.active ? 'unused' : 'disabled',
+        r.businessName ?? '',
+        r.redeemedAt ?? '',
+      ]
+        .map(cell)
+        .join(','),
+    ),
+  ];
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `promo-codes-${batch.prefix.toLowerCase()}-${batch.createdAt.slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }

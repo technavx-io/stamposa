@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { PlanTier, PromoCode } from '@prisma/client';
+import type { PromoBatchCode, PromoBatchSummary } from '../promo.service';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -85,6 +86,93 @@ export class PromoCodeDto {
       createdAt: p.createdAt,
     };
   }
+}
+
+// ── Promo code batches ("multiple codes") ─────────────────────────────────
+
+/** Admin generates a batch of unique one-use promo codes. */
+export class CreatePromoBatchDto {
+  @ApiProperty({ example: 'Diwali influencers', description: 'Name for this batch' })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(60)
+  label: string;
+
+  @ApiProperty({
+    required: false,
+    example: 'DIWALI',
+    description: 'First block of every code (2–12 letters/numbers); derived from the name if blank',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(12)
+  prefix?: string;
+
+  @ApiProperty({ example: 50, description: 'How many unique codes to create (each works once)' })
+  @IsInt()
+  @Min(1)
+  @Max(5000)
+  count: number;
+
+  @ApiProperty({ enum: ['STARTER', 'GROWTH', 'PRO'], default: 'GROWTH' })
+  @IsIn(['STARTER', 'GROWTH', 'PRO'])
+  tier: Exclude<PlanTier, 'FREE'>;
+
+  @ApiProperty({ example: 3, description: 'Length of the free grant in months' })
+  @IsInt()
+  @Min(1)
+  @Max(36)
+  freeMonths: number;
+
+  @ApiProperty({ required: false, description: 'Optional ISO date after which the codes stop working' })
+  @IsOptional()
+  @IsISO8601()
+  expiresAt?: string;
+}
+
+export class PromoBatchDto {
+  @ApiProperty() id: string;
+  @ApiProperty() label: string;
+  @ApiProperty() prefix: string;
+  @ApiProperty({ enum: ['FREE', 'STARTER', 'GROWTH', 'PRO'] }) tier: PlanTier;
+  @ApiProperty() freeMonths: number;
+  @ApiProperty() codeCount: number;
+  @ApiProperty({ description: 'Codes already redeemed' }) redeemedCount: number;
+  @ApiProperty({ description: 'Codes currently switched on' }) activeCount: number;
+  @ApiProperty({ nullable: true, type: String, format: 'date-time' }) expiresAt: Date | null;
+  @ApiProperty({ type: String, format: 'date-time' }) createdAt: Date;
+
+  static from(s: PromoBatchSummary): PromoBatchDto {
+    return {
+      id: s.batch.id,
+      label: s.batch.label,
+      prefix: s.batch.prefix,
+      tier: s.batch.tier,
+      freeMonths: s.batch.freeMonths,
+      codeCount: s.batch.codeCount,
+      redeemedCount: s.redeemedCount,
+      activeCount: s.activeCount,
+      expiresAt: s.batch.expiresAt,
+      createdAt: s.batch.createdAt,
+    };
+  }
+}
+
+export class CreatePromoBatchResponseDto {
+  @ApiProperty({ type: PromoBatchDto }) batch: PromoBatchDto;
+  @ApiProperty({ type: String, isArray: true }) codes: string[];
+}
+
+export class PromoBatchCodeDto implements PromoBatchCode {
+  @ApiProperty() code: string;
+  @ApiProperty() active: boolean;
+  @ApiProperty({ nullable: true, type: String, format: 'date-time' }) redeemedAt: Date | null;
+  @ApiProperty({ nullable: true, type: String }) businessName: string | null;
+}
+
+export class PromoBatchCodesDto {
+  @ApiProperty({ type: PromoBatchDto }) batch: PromoBatchDto;
+  @ApiProperty({ type: PromoBatchCodeDto, isArray: true }) codes: PromoBatchCodeDto[];
 }
 
 // ── Lifetime (AppSumo) codes ────────────────────────────────────────────────

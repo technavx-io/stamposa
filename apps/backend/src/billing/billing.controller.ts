@@ -34,10 +34,14 @@ import {
   toPlanDto,
 } from './dto/subscription.dto';
 import {
+  CreatePromoBatchDto,
+  CreatePromoBatchResponseDto,
   CreatePromoCodeDto,
   GenerateLifetimeCodesDto,
   GenerateLifetimeCodesResponseDto,
   LifetimeCodeSummaryDto,
+  PromoBatchCodesDto,
+  PromoBatchDto,
   PromoCodeDto,
   RedeemRequestDto,
   RevokeLifetimeCodeResultDto,
@@ -207,6 +211,93 @@ export class PromoAdminController {
       userAgent: meta.userAgent,
     });
     return PromoCodeDto.from(updated);
+  }
+
+  // ── Multiple codes (batches of unique one-use codes) ───────────────────────
+
+  @Get('batches')
+  @ApiOperation({ summary: 'List promo code batches with redemption counts' })
+  @ApiOkResponse({ type: PromoBatchDto, isArray: true })
+  async listBatches(): Promise<PromoBatchDto[]> {
+    return (await this.promo.listBatches()).map(PromoBatchDto.from);
+  }
+
+  @Post('batches')
+  @ApiOperation({ summary: 'Generate a batch of unique one-use promo codes' })
+  @ApiOkResponse({ type: CreatePromoBatchResponseDto })
+  async createBatch(
+    @CurrentAdmin() admin: PlatformAdmin,
+    @RequestContext() meta: { ipAddress: string | null; userAgent: string | null },
+    @Body() dto: CreatePromoBatchDto,
+  ): Promise<CreatePromoBatchResponseDto> {
+    const { batch, codes } = await this.promo.createBatch({
+      label: dto.label,
+      prefix: dto.prefix,
+      count: dto.count,
+      tier: dto.tier,
+      freeMonths: dto.freeMonths,
+      expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : null,
+    });
+    await this.audit.record({
+      actorType: AuditActorType.ADMIN,
+      adminId: admin.id,
+      actorLabel: admin.email,
+      action: 'promo.batch_created',
+      targetType: 'promo_batch',
+      targetId: batch.id,
+      targetLabel: batch.label,
+      metadata: {
+        prefix: batch.prefix,
+        count: codes.length,
+        tier: batch.tier,
+        freeMonths: batch.freeMonths,
+        expiresAt: batch.expiresAt ? batch.expiresAt.toISOString() : null,
+      },
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+    });
+    return {
+      batch: PromoBatchDto.from({ batch, redeemedCount: 0, activeCount: codes.length }),
+      codes,
+    };
+  }
+
+  @Get('batches/:id/codes')
+  @ApiOperation({ summary: 'Every code in a batch with who redeemed it (CSV export)' })
+  @ApiOkResponse({ type: PromoBatchCodesDto })
+  async batchCodes(@Param('id') id: string): Promise<PromoBatchCodesDto> {
+    const { batch, codes } = await this.promo.batchCodes(id);
+    const redeemed = codes.filter((c) => c.redeemedAt).length;
+    const active = codes.filter((c) => c.active).length;
+    return {
+      batch: PromoBatchDto.from({ batch, redeemedCount: redeemed, activeCount: active }),
+      codes,
+    };
+  }
+
+  @Patch('batches/:id')
+  @ApiOperation({ summary: 'Enable or disable every code in a batch' })
+  @ApiOkResponse({ type: PromoBatchDto })
+  async setBatchActive(
+    @CurrentAdmin() admin: PlatformAdmin,
+    @RequestContext() meta: { ipAddress: string | null; userAgent: string | null },
+    @Param('id') id: string,
+    @Body() dto: SetPromoActiveDto,
+  ): Promise<PromoBatchDto> {
+    const summary = await this.promo.setBatchActive(id, dto.active);
+    await this.audit.record({
+      actorType: AuditActorType.ADMIN,
+      adminId: admin.id,
+      actorLabel: admin.email,
+      action: dto.active ? 'promo.batch_activated' : 'promo.batch_deactivated',
+      targetType: 'promo_batch',
+      targetId: summary.batch.id,
+      targetLabel: summary.batch.label,
+      metadata: { active: dto.active, codeCount: summary.batch.codeCount },
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+    });
+    return PromoBatchDto.from(summary);
   }
 }
 

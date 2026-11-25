@@ -602,13 +602,39 @@ model PromoCode {
   active         Boolean   @default(true)
   /// Optional hard stop; the code stops working after this instant.
   expiresAt      DateTime? @map("expires_at")
+  /// Set for the one-use codes generated as a batch ("multiple codes");
+  /// null for a single shared code.
+  batchId        String?     @map("batch_id")
+  batch          PromoBatch? @relation(fields: [batchId], references: [id], onDelete: Restrict)
 
   redemptions PromoRedemption[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  @@index([batchId])
   @@map("promo_codes")
+}
+
+/// A set of unique one-use promo codes created together (for influencers,
+/// partners or events). Each code is a PromoCode with maxRedemptions = 1, so
+/// redemption works exactly as for a single code.
+model PromoBatch {
+  id         String    @id @default(cuid())
+  /// Admin-facing name, e.g. "Diwali influencers".
+  label      String    @db.VarChar(60)
+  /// First block of every code: PREFIX-XXXX-XXXX-XXXX.
+  prefix     String    @db.VarChar(12)
+  tier       PlanTier
+  freeMonths Int       @map("free_months")
+  codeCount  Int       @map("code_count")
+  expiresAt  DateTime? @map("expires_at")
+
+  codes PromoCode[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("promo_batches")
 }
 
 /// One business's claim of a promo code. businessId is unique, so a business

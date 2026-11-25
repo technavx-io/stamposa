@@ -32,6 +32,27 @@ export interface PromoCode {
   createdAt: string;
 }
 
+/** A set of unique one-use promo codes ("multiple codes"). */
+export interface PromoBatch {
+  id: string;
+  label: string;
+  prefix: string;
+  tier: 'FREE' | 'STARTER' | 'GROWTH' | 'PRO';
+  freeMonths: number;
+  codeCount: number;
+  redeemedCount: number;
+  activeCount: number;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
+export interface PromoBatchCode {
+  code: string;
+  active: boolean;
+  redeemedAt: string | null;
+  businessName: string | null;
+}
+
 export interface AdminTokens {
   accessToken: string;
   refreshToken: string;
