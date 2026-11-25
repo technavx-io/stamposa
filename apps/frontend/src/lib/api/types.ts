@@ -124,6 +124,8 @@ export interface Business {
   address: string | null;
   phone: string | null;
   googleReviewUrl: string | null;
+  /** Guests can order from table QR codes. */
+  orderingEnabled: boolean;
   joinUrl: string;
   brandColor: string | null;
   stampIcon: string | null;

@@ -86,6 +86,9 @@ export const envSchema = z.object({
    * should always be set — a silent expiry is an outage.
    */
   ALERT_EMAIL: z.string().email().optional(),
+  /** Enables the table-ordering dish assistant. Unset = questions go to staff only. */
+  ANTHROPIC_API_KEY: z.string().optional(),
+  ANTHROPIC_MODEL: z.string().default('claude-opus-5-5'),
 
   // ── Billing: Dodo Payments (Merchant of Record) ──────────────────────
   //    Paid subscriptions activate only when DODO_API_KEY is present; until

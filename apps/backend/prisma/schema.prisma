@@ -67,20 +67,20 @@ enum AuditActorType {
 
 /// Business owner account. Authenticates with email + password.
 model Merchant {
-  id           String    @id @default(cuid())
+  id              String    @id @default(cuid())
   /// Login identity. Nullable at the DB level only for migration safety;
   /// the app always sets it on signup.
-  email        String?   @unique
-  passwordHash String?   @map("password_hash")
+  email           String?   @unique
+  passwordHash    String?   @map("password_hash")
   /// Set when the merchant confirms their email with the 6-digit code sent
   /// at signup. Null = unverified: sign-in is blocked until they confirm.
   emailVerifiedAt DateTime? @map("email_verified_at")
   /// Optional contact number — no longer the login credential.
-  phone        String?   @unique
-  name         String
-  business     Business?
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
+  phone           String?   @unique
+  name            String
+  business        Business?
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
 
   @@map("merchants")
 }
@@ -88,33 +88,33 @@ model Merchant {
 /// The tenant. Phase 1 allows exactly one business per merchant
 /// (merchantId is unique); the relation is already 1-N ready for Phase 2+.
 model Business {
-  id         String  @id @default(cuid())
-  merchantId String  @unique @map("merchant_id")
+  id         String   @id @default(cuid())
+  merchantId String   @unique @map("merchant_id")
   merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
 
-  name     String
+  name            String
   /// URL-safe identifier used in the public join link and QR code.
-  slug     String  @unique
+  slug            String  @unique
   /// Relative path under the uploads root (e.g. /uploads/logos/x.png).
-  logoPath String? @map("logo_path")
-  address  String?
-  phone    String?
+  logoPath        String? @map("logo_path")
+  address         String?
+  phone           String?
   /// Where customers are sent to leave a Google review (a g.page short link,
   /// a Maps share link, or a search.google.com/local/writereview URL).
   googleReviewUrl String? @map("google_review_url")
 
   /// Set by a platform admin. While set: merchant + staff logins are blocked,
   /// stamping stops, and the public join page shows "programme paused".
-  suspendedAt     DateTime? @map("suspended_at")
-  suspendedReason String?   @map("suspended_reason")
-  suspendedById   String?   @map("suspended_by_id")
+  suspendedAt     DateTime?      @map("suspended_at")
+  suspendedReason String?        @map("suspended_reason")
+  suspendedById   String?        @map("suspended_by_id")
   suspendedBy     PlatformAdmin? @relation("BusinessSuspendedBy", fields: [suspendedById], references: [id], onDelete: SetNull)
 
   /// Free-form operator notes, visible only in the admin panel.
   adminNotes String? @map("admin_notes")
 
   /// Hex brand colour applied to the customer card and join page.
-  brandColor String? @map("brand_color")
+  brandColor    String? @map("brand_color")
   /// Card look defaults, overridable per campaign. Icons are single emoji;
   /// the image is a relative uploads path like the logo.
   stampIcon     String? @map("stamp_icon")
@@ -124,9 +124,9 @@ model Business {
   /// shows the image with only a legibility scrim.
   cardImageTint Boolean @default(true) @map("card_image_tint")
   /// Vertical (cafe, salon, gym…) — drives defaults and reporting cohorts.
-  category   String?
+  category      String?
   /// IANA zone. "Today" in every merchant metric is computed in this zone.
-  timezone   String  @default("Asia/Kolkata")
+  timezone      String  @default("Asia/Kolkata")
 
   /// Wording customers agree to at enrolment; versioned via Consent rows.
   consentText        String? @map("consent_text")
@@ -141,23 +141,23 @@ model Business {
   /// showing blanks. menuUrl is the merchant-controlled "View menu" CTA and
   /// points anywhere their menu already lives (Zomato, an Instagram post,
   /// a Google Drive PDF …). Kept nullable so businesses upgrade in place.
-  menuUrl        String? @db.VarChar(500) @map("menu_url")
-  aboutText      String? @db.VarChar(500) @map("about_text")
-  websiteUrl     String? @db.VarChar(500) @map("website_url")
-  hoursText      String? @db.VarChar(200) @map("hours_text")
-  contactEmail   String? @db.VarChar(200) @map("contact_email")
-  googleMapsUrl  String? @db.VarChar(500) @map("google_maps_url")
+  menuUrl       String? @map("menu_url") @db.VarChar(500)
+  aboutText     String? @map("about_text") @db.VarChar(500)
+  websiteUrl    String? @map("website_url") @db.VarChar(500)
+  hoursText     String? @map("hours_text") @db.VarChar(200)
+  contactEmail  String? @map("contact_email") @db.VarChar(200)
+  googleMapsUrl String? @map("google_maps_url") @db.VarChar(500)
 
   /// Social-media links rendered as a "Follow us" icon row on /b/<slug>.
   /// Each platform is optional; a null hides that icon rather than showing
   /// a broken link. WhatsApp is expected to be a wa.me/<number> chat link.
-  instagramUrl String? @db.VarChar(500) @map("instagram_url")
-  facebookUrl  String? @db.VarChar(500) @map("facebook_url")
-  youtubeUrl   String? @db.VarChar(500) @map("youtube_url")
-  xUrl         String? @db.VarChar(500) @map("x_url")
-  linkedinUrl  String? @db.VarChar(500) @map("linkedin_url")
-  tiktokUrl    String? @db.VarChar(500) @map("tiktok_url")
-  whatsappUrl  String? @db.VarChar(500) @map("whatsapp_url")
+  instagramUrl String? @map("instagram_url") @db.VarChar(500)
+  facebookUrl  String? @map("facebook_url") @db.VarChar(500)
+  youtubeUrl   String? @map("youtube_url") @db.VarChar(500)
+  xUrl         String? @map("x_url") @db.VarChar(500)
+  linkedinUrl  String? @map("linkedin_url") @db.VarChar(500)
+  tiktokUrl    String? @map("tiktok_url") @db.VarChar(500)
+  whatsappUrl  String? @map("whatsapp_url") @db.VarChar(500)
 
   /// Latest broadcast the merchant pushed to wallet passes. Apple has no
   /// free-form push: the lock-screen text is a pass field whose value changed,
@@ -168,19 +168,34 @@ model Business {
   walletMessage          String?   @map("wallet_message")
   walletMessageUpdatedAt DateTime? @map("wallet_message_updated_at")
 
-  staff        Staff[]
-  campaigns    Campaign[]
-  memberships  CustomerMembership[]
-  stamps       Stamp[]
-  redemptions  Redemption[]
-  consents     Consent[]
-  auditEntries AuditLog[]
-  impersonations ImpersonationSession[]
-  broadcasts   Broadcast[]
-  subscription Subscription?
-  feedback     Feedback[]
+  /// Table ordering: guests scan a table QR, order from the menu, follow
+  /// their order and running bill, and ask questions about dishes. Off until
+  /// the merchant builds a menu and switches it on.
+  orderingEnabled Boolean @default(false) @map("ordering_enabled")
+  /// ISO 4217 code used to format menu prices and bills.
+  currencyCode    String  @default("INR") @map("currency_code") @db.VarChar(3)
+  /// Tax added on top of the bill subtotal, in basis points (500 = 5%).
+  orderTaxBps     Int     @default(0) @map("order_tax_bps")
+
+  staff            Staff[]
+  campaigns        Campaign[]
+  memberships      CustomerMembership[]
+  stamps           Stamp[]
+  redemptions      Redemption[]
+  consents         Consent[]
+  auditEntries     AuditLog[]
+  impersonations   ImpersonationSession[]
+  broadcasts       Broadcast[]
+  subscription     Subscription?
+  feedback         Feedback[]
   promoRedemptions PromoRedemption[]
   lifetimeCodes    LifetimeCode[]
+  menuCategories   MenuCategory[]
+  menuItems        MenuItem[]
+  diningTables     DiningTable[]
+  tableBills       TableBill[]
+  orders           Order[]
+  dishQuestions    DishQuestion[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -270,19 +285,19 @@ model Campaign {
   cardImageTint Boolean @default(true) @map("card_image_tint")
 
   /// Max stamps one customer can earn per day. Null = unlimited.
-  dailyStampCap Int?    @map("daily_stamp_cap")
+  dailyStampCap        Int?    @map("daily_stamp_cap")
   /// Merchant-set minimum minutes between two stamps for the SAME customer
   /// on this campaign (bug #10). Null = no cooldown beyond the 3-second
   /// double-tap guard. Required at campaign creation; older campaigns keep
   /// null and are ungated until the merchant edits them.
-  stampCooldownMinutes Int? @map("stamp_cooldown_minutes")
+  stampCooldownMinutes Int?    @map("stamp_cooldown_minutes")
   /// How many days a Redemption voucher stays PENDING before it EXPIREs and
   /// can no longer be honoured. Null = never expires. Snapshotted onto the
   /// voucher (expiresAt) at creation, so later campaign edits don't shift
   /// vouchers already in customers' hands.
-  rewardExpiryDays Int? @map("reward_expiry_days")
+  rewardExpiryDays     Int?    @map("reward_expiry_days")
   /// Small print shown on the card and join page.
-  terms         String?
+  terms                String?
 
   memberships CustomerMembership[]
 
@@ -348,7 +363,7 @@ model Stamp {
   staff      Staff?          @relation(fields: [staffId], references: [id], onDelete: SetNull)
 
   /// Signed movement: +1 for a normal stamp, ±N for an owner adjustment.
-  delta Int @default(1)
+  delta  Int     @default(1)
   /// Mandatory for adjustments; shown in the customer's history.
   reason String?
 
@@ -424,13 +439,13 @@ model Consent {
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
   /// True = granted, false = withdrawn.
-  granted Boolean
+  granted     Boolean
   /// Snapshot of the wording shown, plus its version number.
   text        String
-  textVersion Int    @map("text_version")
+  textVersion Int     @map("text_version")
   /// Where it happened: enrol_page, counter, unsubscribe_link.
-  channel   String
-  ipAddress String? @map("ip_address")
+  channel     String
+  ipAddress   String? @map("ip_address")
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -448,11 +463,11 @@ model WalletPass {
   membership   CustomerMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
 
   /// Bearer token Apple devices present (Authorization: ApplePass …).
-  appleAuthToken String    @unique @map("apple_auth_token")
+  appleAuthToken String   @unique @map("apple_auth_token")
   /// Bumped whenever the card changes; Apple devices poll against it.
-  appleUpdatedAt DateTime  @default(now()) @map("apple_updated_at")
+  appleUpdatedAt DateTime @default(now()) @map("apple_updated_at")
   /// Set once the LoyaltyObject exists at Google.
-  googleObjectId String?   @map("google_object_id")
+  googleObjectId String?  @map("google_object_id")
 
   registrations AppleWalletRegistration[]
 
@@ -568,11 +583,11 @@ model Subscription {
   status   SubscriptionStatus @default(TRIALING)
 
   /// When the free trial ends (TRIALING only).
-  trialEndsAt      DateTime? @map("trial_ends_at")
+  trialEndsAt       DateTime? @map("trial_ends_at")
   /// End of the current paid period (ACTIVE/CANCELED); renewal or expiry date.
-  currentPeriodEnd DateTime? @map("current_period_end")
+  currentPeriodEnd  DateTime? @map("current_period_end")
   /// Set on CANCELED: the plan stays until currentPeriodEnd, then drops to FREE.
-  cancelAtPeriodEnd Boolean  @default(false) @map("cancel_at_period_end")
+  cancelAtPeriodEnd Boolean   @default(false) @map("cancel_at_period_end")
 
   /// Razorpay identifiers, populated once billing is live.
   gatewayCustomerId     String? @map("gateway_customer_id")
@@ -666,18 +681,18 @@ model PlatformAdmin {
   role         AdminRole @default(SUPPORT)
 
   /// Base32 TOTP secret. Set at first login; 2FA is mandatory for admins.
-  totpSecret     String?  @map("totp_secret")
-  totpEnabledAt  DateTime? @map("totp_enabled_at")
+  totpSecret    String?   @map("totp_secret")
+  totpEnabledAt DateTime? @map("totp_enabled_at")
   /// Hashed single-use recovery codes.
-  recoveryCodes  String[] @map("recovery_codes")
+  recoveryCodes String[]  @map("recovery_codes")
 
   isActive    Boolean   @default(true) @map("is_active")
   lastLoginAt DateTime? @map("last_login_at")
 
   auditEntries        AuditLog[]
   impersonations      ImpersonationSession[]
-  suspendedBusinesses Business[] @relation("BusinessSuspendedBy")
-  handledFeedback     Feedback[] @relation("FeedbackHandledBy")
+  suspendedBusinesses Business[]             @relation("BusinessSuspendedBy")
+  handledFeedback     Feedback[]             @relation("FeedbackHandledBy")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -690,20 +705,20 @@ model PlatformAdmin {
 model AuditLog {
   id String @id @default(cuid())
 
-  actorType AuditActorType @map("actor_type")
+  actorType  AuditActorType @map("actor_type")
   /// PlatformAdmin id when actorType = ADMIN; null for SYSTEM.
-  adminId   String?        @map("admin_id")
-  admin     PlatformAdmin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  adminId    String?        @map("admin_id")
+  admin      PlatformAdmin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
   /// Free-form id for non-admin actors (merchant/staff id).
-  actorId   String?        @map("actor_id")
+  actorId    String?        @map("actor_id")
   /// Display label captured at write time, so the log survives deletions.
-  actorLabel String        @map("actor_label")
+  actorLabel String         @map("actor_label")
 
   /// Machine-readable verb, e.g. "merchant.suspended", "admin.login".
-  action String
+  action      String
   /// What was acted upon, e.g. "business", "customer", "platform_admin".
-  targetType String? @map("target_type")
-  targetId   String? @map("target_id")
+  targetType  String? @map("target_type")
+  targetId    String? @map("target_id")
   targetLabel String? @map("target_label")
 
   /// Tenant the action touched, when applicable.
@@ -711,7 +726,7 @@ model AuditLog {
   business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
 
   /// Why — mandatory for impersonation, suspension and PII access.
-  reason String?
+  reason   String?
   /// Before/after or extra context.
   metadata Json?
 
@@ -773,13 +788,13 @@ enum FeedbackStatus {
 model Feedback {
   id String @id @default(cuid())
 
-  authorType FeedbackAuthorType @map("author_type")
+  authorType  FeedbackAuthorType @map("author_type")
   /// merchant/staff/customer id. Nullable so the row survives account
   /// deletion or DPDP erasure of the author.
-  authorId   String?            @map("author_id")
+  authorId    String?            @map("author_id")
   /// Display label (name/email) captured at write time, so the entry stays
   /// legible after the author is deleted or anonymised.
-  authorLabel String            @map("author_label")
+  authorLabel String             @map("author_label")
 
   /// Tenant the author belongs to. Always set for merchant/staff; null for a
   /// customer with no single implied business. SetNull keeps feedback if the
@@ -818,7 +833,7 @@ model Feedback {
 model Lead {
   id String @id @default(cuid())
 
-  email String @unique
+  email String  @unique
   name  String? @db.VarChar(120)
 
   /// Where the lead came in — 'website', 'import', 'manual', etc.
@@ -867,4 +882,184 @@ model LifetimeCode {
 
   @@index([businessId])
   @@map("lifetime_codes")
+}
+
+// ── Table ordering ──────────────────────────────────────────────────────────
+
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  PREPARING
+  READY
+  SERVED
+  CANCELLED
+}
+
+enum TableBillStatus {
+  OPEN
+  PAID
+}
+
+model MenuCategory {
+  id         String     @id @default(cuid())
+  businessId String     @map("business_id")
+  business   Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String     @db.VarChar(60)
+  sortOrder  Int        @default(0) @map("sort_order")
+  items      MenuItem[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([businessId, sortOrder])
+  @@map("menu_categories")
+}
+
+model MenuItem {
+  id            String        @id @default(cuid())
+  businessId    String        @map("business_id")
+  business      Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  categoryId    String?       @map("category_id")
+  category      MenuCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  name          String        @db.VarChar(80)
+  description   String?       @db.VarChar(500)
+  /// Price in the currency's minor unit (paise for INR).
+  priceMinor    Int           @map("price_minor")
+  /// null = not applicable (drinks, desserts the merchant didn't tag).
+  isVeg         Boolean?      @map("is_veg")
+  isAvailable   Boolean       @default(true) @map("is_available")
+  /// "Chef's pick" — highlighted on the menu and favoured by the assistant.
+  isRecommended Boolean       @default(false) @map("is_recommended")
+  sortOrder     Int           @default(0) @map("sort_order")
+
+  orderItems    OrderItem[]
+  dishQuestions DishQuestion[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([businessId, categoryId, sortOrder])
+  @@map("menu_items")
+}
+
+/// A physical table. Its token is the unguessable part of the table QR link.
+model DiningTable {
+  id         String   @id @default(cuid())
+  businessId String   @map("business_id")
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  label      String   @db.VarChar(30)
+  token      String   @unique @db.VarChar(40)
+  isActive   Boolean  @default(true) @map("is_active")
+
+  bills     TableBill[]
+  orders    Order[]
+  questions DishQuestion[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([businessId, label])
+  @@map("dining_tables")
+}
+
+/// One sitting at a table: every order placed until staff settle it rolls
+/// into this bill. openKey holds the table id while OPEN and is cleared on
+/// payment, so the unique index allows exactly one open bill per table.
+model TableBill {
+  id              String          @id @default(cuid())
+  businessId      String          @map("business_id")
+  business        Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  tableId         String          @map("table_id")
+  table           DiningTable     @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  status          TableBillStatus @default(OPEN)
+  openKey         String?         @unique @map("open_key")
+  /// Tax rate snapshotted when the bill opens, so a settings change mid-meal
+  /// doesn't reprice it.
+  taxBps          Int             @default(0) @map("tax_bps")
+  billRequestedAt DateTime?       @map("bill_requested_at")
+  paidAt          DateTime?       @map("paid_at")
+  paymentMethod   String?         @map("payment_method") @db.VarChar(20)
+  closedByName    String?         @map("closed_by_name") @db.VarChar(120)
+
+  orders    Order[]
+  questions DishQuestion[]
+
+  openedAt  DateTime @default(now()) @map("opened_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([businessId, status])
+  @@map("table_bills")
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  businessId    String      @map("business_id")
+  business      Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  billId        String      @map("bill_id")
+  bill          TableBill   @relation(fields: [billId], references: [id], onDelete: Cascade)
+  tableId       String      @map("table_id")
+  table         DiningTable @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  /// 1, 2, 3 … within the bill — "Order 2" on the guest's screen.
+  seq           Int
+  status        OrderStatus @default(PLACED)
+  note          String?     @db.VarChar(200)
+  cancelReason  String?     @map("cancel_reason") @db.VarChar(200)
+  handledByName String?     @map("handled_by_name") @db.VarChar(120)
+
+  items OrderItem[]
+
+  placedAt    DateTime  @default(now()) @map("placed_at")
+  acceptedAt  DateTime? @map("accepted_at")
+  readyAt     DateTime? @map("ready_at")
+  servedAt    DateTime? @map("served_at")
+  cancelledAt DateTime? @map("cancelled_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@unique([billId, seq])
+  @@index([businessId, status, placedAt])
+  @@map("orders")
+}
+
+/// Name and price are snapshotted so later menu edits never rewrite a bill.
+model OrderItem {
+  id             String    @id @default(cuid())
+  orderId        String    @map("order_id")
+  order          Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId     String?   @map("menu_item_id")
+  menuItem       MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  name           String    @db.VarChar(80)
+  unitPriceMinor Int       @map("unit_price_minor")
+  quantity       Int
+  note           String?   @db.VarChar(120)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+/// A guest's question about a dish (or the menu in general). The assistant
+/// answers instantly when configured; staff can always add their own reply.
+model DishQuestion {
+  id              String      @id @default(cuid())
+  businessId      String      @map("business_id")
+  business        Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  tableId         String      @map("table_id")
+  table           DiningTable @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  billId          String      @map("bill_id")
+  bill            TableBill   @relation(fields: [billId], references: [id], onDelete: Cascade)
+  menuItemId      String?     @map("menu_item_id")
+  menuItem        MenuItem?   @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  question        String      @db.VarChar(300)
+  /// Guest asked for a person, so the assistant stays out of it.
+  wantsStaff      Boolean     @default(false) @map("wants_staff")
+  aiAnswer        String?     @map("ai_answer") @db.VarChar(1500)
+  aiAnsweredAt    DateTime?   @map("ai_answered_at")
+  staffAnswer     String?     @map("staff_answer") @db.VarChar(1000)
+  staffAnsweredAt DateTime?   @map("staff_answered_at")
+  staffName       String?     @map("staff_name") @db.VarChar(120)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([billId, createdAt])
+  @@index([businessId, staffAnsweredAt])
+  @@map("dish_questions")
 }

@@ -30,6 +30,7 @@ import { StaffManagementModule } from './staff-management/staff-management.modul
 import { FeedbackModule } from './feedback/feedback.module';
 import { LeadsModule } from './leads/leads.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
+import { OrderingModule } from './ordering/ordering.module';
 
 @Module({
   imports: [
@@ -61,6 +62,7 @@ import { MonitoringModule } from './monitoring/monitoring.module';
     BillingModule,
     FeedbackModule,
     LeadsModule,
+    OrderingModule,
     CustomerPortalModule,
     DashboardModule,
     HandoffModule,

@@ -34,6 +34,8 @@ interface RequestOptions {
   /** Multipart body — caller passes FormData in `body`. */
   formData?: FormData;
   signal?: AbortSignal;
+  /** Sent as Idempotency-Key so a retried write is applied once. */
+  idempotencyKey?: string;
 }
 
 /**
@@ -83,6 +85,7 @@ export class ApiClient {
 
   private async rawRequest(path: string, options: RequestOptions): Promise<Response> {
     const headers: Record<string, string> = {};
+    if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
     if (!options.anonymous) {
       const token = this.store.get()?.tokens.accessToken;
       if (token) headers.Authorization = `Bearer ${token}`;
