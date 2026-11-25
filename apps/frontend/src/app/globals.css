@@ -5,3 +5,10 @@
    generated for this app. */
 @source "../../../../packages/ui/src";
 @import "../../../../packages/ui/src/styles/theme.css";
+
+/* Hide the floating support chat while a dialog is open (see Modal). It is a
+   third-party widget mounted straight on <body> with a near-max z-index, so it
+   otherwise sits on top of dialog buttons. */
+html[data-modals] body > div[style*="z-index: 2147483"] {
+  display: none !important;
+}

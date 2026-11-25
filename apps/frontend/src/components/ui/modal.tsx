@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react';
 import { X } from 'lucide-react';
 import { cn } from '@stamposa/ui/lib/utils';
@@ -19,6 +20,20 @@ export function Modal({
   children: React.ReactNode;
   className?: string;
 }) {
+  // Flag open dialogs on <html> so the third-party support chat (which floats
+  // above everything) hides while a dialog is up. A counter keeps it hidden
+  // while any of several stacked dialogs is open. See globals.css.
+  useEffect(() => {
+    if (!open) return;
+    const el = document.documentElement;
+    el.dataset.modals = String(Number(el.dataset.modals ?? 0) + 1);
+    return () => {
+      const left = Number(el.dataset.modals ?? 1) - 1;
+      if (left > 0) el.dataset.modals = String(left);
+      else delete el.dataset.modals;
+    };
+  }, [open]);
+
   return (
     <Dialog open={open} onClose={onClose} className="relative z-50">
       <div className="fixed inset-0 bg-zinc-950/40 backdrop-blur-[2px]" aria-hidden />
@@ -26,6 +41,8 @@ export function Modal({
         <DialogPanel
           className={cn(
             'w-full max-w-md rounded-t-2xl bg-surface p-6 shadow-xl sm:rounded-2xl',
+            // Never taller than the screen: the body scrolls, the page doesn't.
+            'max-h-[92dvh] overflow-y-auto overscroll-contain sm:max-h-[calc(100dvh-2rem)]',
             'animate-rise',
             className,
           )}

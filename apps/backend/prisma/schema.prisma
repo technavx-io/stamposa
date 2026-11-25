@@ -608,8 +608,8 @@ model PromoCode {
   code           String    @unique
   /// Plan tier granted for the free period.
   tier           PlanTier  @default(GROWTH)
-  /// Length of the free grant, in whole months.
-  freeMonths     Int       @default(6) @map("free_months")
+  /// Length of the free grant, in whole months; null = lifetime (never expires).
+  freeMonths     Int?      @default(6) @map("free_months")
   /// Total redemptions allowed across all businesses.
   maxRedemptions Int       @default(30) @map("max_redemptions")
   /// Denormalised counter, incremented atomically for a race-safe cap.
@@ -641,7 +641,8 @@ model PromoBatch {
   /// First block of every code: PREFIX-XXXX-XXXX-XXXX.
   prefix     String    @db.VarChar(12)
   tier       PlanTier
-  freeMonths Int       @map("free_months")
+  /// null = lifetime grant (never expires).
+  freeMonths Int?      @map("free_months")
   codeCount  Int       @map("code_count")
   expiresAt  DateTime? @map("expires_at")
 

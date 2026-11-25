@@ -24,7 +24,8 @@ export interface PromoCode {
   id: string;
   code: string;
   tier: 'FREE' | 'STARTER' | 'GROWTH' | 'PRO';
-  freeMonths: number;
+  /** null = lifetime, never expires. */
+  freeMonths: number | null;
   maxRedemptions: number;
   redeemedCount: number;
   active: boolean;
@@ -38,7 +39,8 @@ export interface PromoBatch {
   label: string;
   prefix: string;
   tier: 'FREE' | 'STARTER' | 'GROWTH' | 'PRO';
-  freeMonths: number;
+  /** null = lifetime, never expires. */
+  freeMonths: number | null;
   codeCount: number;
   redeemedCount: number;
   activeCount: number;
@@ -50,6 +52,22 @@ export interface PromoBatchCode {
   code: string;
   active: boolean;
   redeemedAt: string | null;
+  businessName: string | null;
+}
+
+/** A generated batch of AppSumo lifetime codes (stackable, single-use). */
+export interface LifetimeBatch {
+  batch: string;
+  total: number;
+  redeemed: number;
+  revoked: number;
+  createdAt: string;
+}
+
+export interface LifetimeBatchCode {
+  code: string;
+  redeemedAt: string | null;
+  revokedAt: string | null;
   businessName: string | null;
 }
 

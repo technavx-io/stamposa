@@ -13,9 +13,13 @@ import {
   IsString,
   Max,
   Min,
+  ValidateIf,
   MaxLength,
   MinLength,
 } from 'class-validator';
+
+/** Longest timed promo grant; longer offers use the lifetime option. */
+export const MAX_PROMO_MONTHS = 120;
 
 /** Merchant redeems a code. */
 export class RedeemRequestDto {
@@ -38,11 +42,17 @@ export class CreatePromoCodeDto {
   @IsIn(['STARTER', 'GROWTH', 'PRO'])
   tier: Exclude<PlanTier, 'FREE'>;
 
-  @ApiProperty({ example: 6, description: 'Length of the free grant in months' })
+  @ApiProperty({
+    example: 6,
+    nullable: true,
+    type: Number,
+    description: 'Length of the free grant in months (1–120); null = lifetime, never expires',
+  })
+  @ValidateIf((o) => o.freeMonths !== null)
   @IsInt()
   @Min(1)
-  @Max(36)
-  freeMonths: number;
+  @Max(MAX_PROMO_MONTHS)
+  freeMonths: number | null;
 
   @ApiProperty({ example: 30, description: 'Total redemptions allowed' })
   @IsInt()
@@ -66,7 +76,7 @@ export class PromoCodeDto {
   @ApiProperty() id: string;
   @ApiProperty() code: string;
   @ApiProperty({ enum: ['FREE', 'STARTER', 'GROWTH', 'PRO'] }) tier: PlanTier;
-  @ApiProperty() freeMonths: number;
+  @ApiProperty({ nullable: true, type: Number, description: 'null = lifetime' }) freeMonths: number | null;
   @ApiProperty() maxRedemptions: number;
   @ApiProperty() redeemedCount: number;
   @ApiProperty() active: boolean;
@@ -118,11 +128,17 @@ export class CreatePromoBatchDto {
   @IsIn(['STARTER', 'GROWTH', 'PRO'])
   tier: Exclude<PlanTier, 'FREE'>;
 
-  @ApiProperty({ example: 3, description: 'Length of the free grant in months' })
+  @ApiProperty({
+    example: 3,
+    nullable: true,
+    type: Number,
+    description: 'Length of the free grant in months (1–120); null = lifetime, never expires',
+  })
+  @ValidateIf((o) => o.freeMonths !== null)
   @IsInt()
   @Min(1)
-  @Max(36)
-  freeMonths: number;
+  @Max(MAX_PROMO_MONTHS)
+  freeMonths: number | null;
 
   @ApiProperty({ required: false, description: 'Optional ISO date after which the codes stop working' })
   @IsOptional()
@@ -135,7 +151,7 @@ export class PromoBatchDto {
   @ApiProperty() label: string;
   @ApiProperty() prefix: string;
   @ApiProperty({ enum: ['FREE', 'STARTER', 'GROWTH', 'PRO'] }) tier: PlanTier;
-  @ApiProperty() freeMonths: number;
+  @ApiProperty({ nullable: true, type: Number, description: 'null = lifetime' }) freeMonths: number | null;
   @ApiProperty() codeCount: number;
   @ApiProperty({ description: 'Codes already redeemed' }) redeemedCount: number;
   @ApiProperty({ description: 'Codes currently switched on' }) activeCount: number;
@@ -221,4 +237,19 @@ export class LifetimeCodeSummaryDto {
   @ApiProperty() redeemed: number;
   @ApiProperty() revoked: number;
   @ApiProperty() available: number;
+}
+
+export class LifetimeBatchDto {
+  @ApiProperty() batch: string;
+  @ApiProperty() total: number;
+  @ApiProperty() redeemed: number;
+  @ApiProperty() revoked: number;
+  @ApiProperty({ type: String, format: 'date-time' }) createdAt: Date;
+}
+
+export class LifetimeBatchCodeDto {
+  @ApiProperty() code: string;
+  @ApiProperty({ nullable: true, type: String, format: 'date-time' }) redeemedAt: Date | null;
+  @ApiProperty({ nullable: true, type: String, format: 'date-time' }) revokedAt: Date | null;
+  @ApiProperty({ nullable: true, type: String }) businessName: string | null;
 }

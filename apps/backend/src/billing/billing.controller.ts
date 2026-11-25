@@ -39,6 +39,8 @@ import {
   CreatePromoCodeDto,
   GenerateLifetimeCodesDto,
   GenerateLifetimeCodesResponseDto,
+  LifetimeBatchCodeDto,
+  LifetimeBatchDto,
   LifetimeCodeSummaryDto,
   PromoBatchCodesDto,
   PromoBatchDto,
@@ -362,6 +364,20 @@ export class LifetimeCodeAdminController {
   @ApiOkResponse({ type: LifetimeCodeSummaryDto })
   summary(): Promise<LifetimeCodeSummaryDto> {
     return this.lifetime.summary();
+  }
+
+  @Get('batches')
+  @ApiOperation({ summary: 'Generated lifetime-code batches with redemption counts' })
+  @ApiOkResponse({ type: LifetimeBatchDto, isArray: true })
+  batches(): Promise<LifetimeBatchDto[]> {
+    return this.lifetime.listBatches();
+  }
+
+  @Get('batches/:batch/codes')
+  @ApiOperation({ summary: 'Every code in a batch with its state, for the AppSumo CSV' })
+  @ApiOkResponse({ type: LifetimeBatchCodeDto, isArray: true })
+  batchCodes(@Param('batch') batch: string): Promise<LifetimeBatchCodeDto[]> {
+    return this.lifetime.batchCodes(batch);
   }
 
   @Post('generate')

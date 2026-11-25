@@ -7,7 +7,7 @@ import {
 import { PlanTier, Prisma, PromoBatch, PromoCode } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { SubscriptionStateDto } from './dto/subscription.dto';
-import { generateCode } from './lifetime-code.service';
+import { generateCode, lifetimeTier, tierRank } from './lifetime-code.service';
 import { toStateDto } from './subscription.service';
 
 /** Most codes one batch can hold. */
@@ -33,9 +33,11 @@ export interface PromoBatchCode {
  * Redeemable promo codes that grant a business a free run of a plan (e.g. a
  * founding-member offer: the first N businesses get Growth free for 6 months).
  *
- * The grant reuses the trial mechanism — status TRIALING with trialEndsAt set
- * to the end of the free period — so entitlements expire on their own and drop
- * the tenant to Free with no extra scheduling. The redemption cap is enforced
+ * A timed grant reuses the trial mechanism — status TRIALING with trialEndsAt
+ * set to the end of the free period — so entitlements expire on their own and
+ * drop the tenant to Free with no extra scheduling. A lifetime grant
+ * (freeMonths null) is status ACTIVE + interval LIFETIME with no end date,
+ * the same shape AppSumo lifetime codes use. The redemption cap is enforced
  * by an atomic conditional increment, so exactly maxRedemptions can ever claim.
  */
 @Injectable()
@@ -47,7 +49,8 @@ export class PromoService {
   async create(input: {
     code: string;
     tier: PlanTier;
-    freeMonths: number;
+    /** null = lifetime. */
+    freeMonths: number | null;
     maxRedemptions: number;
     expiresAt?: Date | null;
   }): Promise<PromoCode> {
@@ -84,7 +87,8 @@ export class PromoService {
     prefix?: string | null;
     count: number;
     tier: PlanTier;
-    freeMonths: number;
+    /** null = lifetime. */
+    freeMonths: number | null;
     expiresAt?: Date | null;
   }): Promise<{ batch: PromoBatch; codes: string[] }> {
     if (input.count < 1 || input.count > MAX_BATCH_CODES) {
@@ -217,11 +221,16 @@ export class PromoService {
       throw new BadRequestException('That code has expired.');
     }
 
+    const lifetime = promo.freeMonths === null;
+
     // Don't clobber a live paid subscription with a free grant.
     const current = await this.prisma.subscription.findUnique({ where: { businessId } });
-    // A timed promo would overwrite a lifetime plan and expire it to Free.
-    if (current?.interval === 'LIFETIME') {
-      throw new ConflictException('You already have a lifetime plan, so this code isn’t needed.');
+    // A timed promo would overwrite a lifetime plan and expire it to Free; a
+    // lifetime promo only helps if it lifts the plan.
+    if (current?.interval === 'LIFETIME' && current.status === 'ACTIVE') {
+      if (!lifetime || tierRank(promo.tier) <= tierRank(current.plan)) {
+        throw new ConflictException('You already have a lifetime plan, so this code isn’t needed.');
+      }
     }
     if (current?.gatewaySubscriptionId) {
       throw new ConflictException(
@@ -229,7 +238,7 @@ export class PromoService {
       );
     }
 
-    const trialEndsAt = addMonths(new Date(), promo.freeMonths);
+    const trialEndsAt = lifetime ? null : addMonths(new Date(), promo.freeMonths!);
 
     try {
       await this.prisma.$transaction(async (tx) => {
@@ -247,17 +256,35 @@ export class PromoService {
         // P2002 and rolls back the increment above.
         await tx.promoRedemption.create({ data: { promoCodeId: promo.id, businessId } });
 
-        await tx.subscription.upsert({
-          where: { businessId },
-          create: { businessId, plan: promo.tier, status: 'TRIALING', trialEndsAt },
-          update: {
-            plan: promo.tier,
-            status: 'TRIALING',
-            trialEndsAt,
+        if (lifetime) {
+          // Highest of this grant and any AppSumo codes the business holds.
+          const plan = await lifetimeTier(tx, businessId);
+          const data = {
+            plan,
+            interval: 'LIFETIME' as const,
+            status: 'ACTIVE' as const,
+            trialEndsAt: null,
             cancelAtPeriodEnd: false,
             currentPeriodEnd: null,
-          },
-        });
+          };
+          await tx.subscription.upsert({
+            where: { businessId },
+            create: { businessId, ...data },
+            update: data,
+          });
+        } else {
+          await tx.subscription.upsert({
+            where: { businessId },
+            create: { businessId, plan: promo.tier, status: 'TRIALING', trialEndsAt },
+            update: {
+              plan: promo.tier,
+              status: 'TRIALING',
+              trialEndsAt,
+              cancelAtPeriodEnd: false,
+              currentPeriodEnd: null,
+            },
+          });
+        }
       });
     } catch (err) {
       if (

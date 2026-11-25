@@ -14,6 +14,9 @@ import { toStateDto } from './subscription.service';
 /** Codes a single business can stack; more would not raise the plan further. */
 export const MAX_STACKED_CODES = 3;
 
+const RANK: Record<PlanTier, number> = { FREE: 0, STARTER: 1, GROWTH: 2, PRO: 3 };
+export const tierRank = (t: PlanTier): number => RANK[t];
+
 /** Plan granted by the number of active (unrevoked) codes a business holds. */
 export function tierForCodeCount(count: number): PlanTier {
   if (count <= 0) return 'FREE';
@@ -147,6 +150,59 @@ export class LifetimeCodeService {
     return results;
   }
 
+  /** One row per generated batch, newest first, with redemption counts. */
+  async listBatches(): Promise<LifetimeBatchSummary[]> {
+    const rows = await this.prisma.lifetimeCode.groupBy({
+      by: ['batch'],
+      _count: { _all: true },
+      _min: { createdAt: true },
+    });
+    const [redeemed, revoked] = await Promise.all([
+      this.prisma.lifetimeCode.groupBy({
+        by: ['batch'],
+        where: { businessId: { not: null }, revokedAt: null },
+        _count: { _all: true },
+      }),
+      this.prisma.lifetimeCode.groupBy({
+        by: ['batch'],
+        where: { revokedAt: { not: null } },
+        _count: { _all: true },
+      }),
+    ]);
+    const n = (list: typeof redeemed, b: string | null) =>
+      list.find((r) => r.batch === b)?._count._all ?? 0;
+    return rows
+      .map((r) => ({
+        batch: r.batch ?? '(no batch)',
+        total: r._count._all,
+        redeemed: n(redeemed, r.batch),
+        revoked: n(revoked, r.batch),
+        createdAt: r._min.createdAt ?? new Date(0),
+      }))
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  /** Every code in a batch with its state, for the AppSumo CSV and reconciliation. */
+  async batchCodes(batch: string): Promise<LifetimeBatchCode[]> {
+    const codes = await this.prisma.lifetimeCode.findMany({
+      where: { batch: batch === '(no batch)' ? null : batch },
+      orderBy: { createdAt: 'asc' },
+      select: {
+        code: true,
+        redeemedAt: true,
+        revokedAt: true,
+        business: { select: { name: true } },
+      },
+    });
+    if (codes.length === 0) throw new NotFoundException('Batch not found.');
+    return codes.map((c) => ({
+      code: c.code,
+      redeemedAt: c.redeemedAt,
+      revokedAt: c.revokedAt,
+      businessName: c.business?.name ?? null,
+    }));
+  }
+
   async summary(): Promise<{ total: number; redeemed: number; revoked: number; available: number }> {
     const [total, redeemed, revoked] = await Promise.all([
       this.prisma.lifetimeCode.count(),
@@ -158,6 +214,21 @@ export class LifetimeCodeService {
     });
     return { total, redeemed, revoked, available };
   }
+}
+
+export interface LifetimeBatchSummary {
+  batch: string;
+  total: number;
+  redeemed: number;
+  revoked: number;
+  createdAt: Date;
+}
+
+export interface LifetimeBatchCode {
+  code: string;
+  redeemedAt: Date | null;
+  revokedAt: Date | null;
+  businessName: string | null;
 }
 
 export interface RevokeResult {
@@ -173,15 +244,30 @@ function activeCount(tx: Tx, businessId: string): Promise<number> {
 }
 
 /**
- * Set the business's subscription from the lifetime codes it holds. With codes
- * it is a never-ending ACTIVE plan; with none left (all refunded) it drops to
+ * The lifetime plan a business is owed: the higher of what its AppSumo codes
+ * stack to and any lifetime promo code it redeemed. FREE when it has neither.
+ */
+export async function lifetimeTier(tx: Tx, businessId: string): Promise<PlanTier> {
+  const fromCodes = tierForCodeCount(await activeCount(tx, businessId));
+  const promo = await tx.promoRedemption.findUnique({
+    where: { businessId },
+    select: { promoCode: { select: { tier: true, freeMonths: true } } },
+  });
+  const fromPromo: PlanTier =
+    promo && promo.promoCode.freeMonths === null ? promo.promoCode.tier : 'FREE';
+  return tierRank(fromPromo) > tierRank(fromCodes) ? fromPromo : fromCodes;
+}
+
+/**
+ * Set the business's subscription from the lifetime grants it holds (AppSumo
+ * codes and a lifetime promo). With any grant it is a never-ending ACTIVE
+ * plan; with none left (all codes refunded, no lifetime promo) it drops to
  * FREE. A business that never held a lifetime code is never touched here.
  */
 async function applyLifetimeTier(tx: Tx, businessId: string): Promise<PlanTier> {
-  const count = await activeCount(tx, businessId);
-  const tier = tierForCodeCount(count);
+  const tier = await lifetimeTier(tx, businessId);
   const data: Prisma.SubscriptionUncheckedCreateInput =
-    count > 0
+    tier !== 'FREE'
       ? {
           businessId,
           plan: tier,

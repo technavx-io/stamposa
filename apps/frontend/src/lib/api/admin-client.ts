@@ -23,6 +23,8 @@ import type {
   Lead,
   LeadsSummary,
   MerchantFilter,
+  LifetimeBatch,
+  LifetimeBatchCode,
   PromoBatch,
   PromoBatchCode,
   PromoCode,
@@ -249,7 +251,7 @@ export const adminApi = {
   createPromoCode: (input: {
     code: string;
     tier: 'STARTER' | 'GROWTH' | 'PRO';
-    freeMonths: number;
+    freeMonths: number | null;
     maxRedemptions: number;
     expiresAt?: string;
   }) => client.request<PromoCode>('/admin/promo-codes', { method: 'POST', body: input }),
@@ -261,7 +263,7 @@ export const adminApi = {
     prefix?: string;
     count: number;
     tier: 'STARTER' | 'GROWTH' | 'PRO';
-    freeMonths: number;
+    freeMonths: number | null;
     expiresAt?: string;
   }) =>
     client.request<{ batch: PromoBatch; codes: string[] }>('/admin/promo-codes/batches', {
@@ -276,6 +278,18 @@ export const adminApi = {
     client.request<PromoBatch>(`/admin/promo-codes/batches/${id}`, {
       method: 'PATCH',
       body: { active },
+    }),
+
+  // AppSumo lifetime codes
+  lifetimeBatches: () => client.request<LifetimeBatch[]>('/admin/lifetime-codes/batches'),
+  lifetimeBatchCodes: (batch: string) =>
+    client.request<LifetimeBatchCode[]>(
+      `/admin/lifetime-codes/batches/${encodeURIComponent(batch)}/codes`,
+    ),
+  generateLifetimeCodes: (input: { count: number; batch?: string }) =>
+    client.request<{ batch: string; codes: string[] }>('/admin/lifetime-codes/generate', {
+      method: 'POST',
+      body: input,
     }),
 
   // Health

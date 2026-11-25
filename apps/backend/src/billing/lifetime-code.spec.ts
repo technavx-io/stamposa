@@ -161,3 +161,78 @@ dbDescribe('LifetimeCodeService (database)', () => {
     await expect(service.redeem(bizB, fresh, false)).rejects.toBeInstanceOf(ConflictException);
   });
 });
+
+dbDescribe('Lifetime promo codes with AppSumo codes (database)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { PromoService } = require('./promo.service') as typeof import('./promo.service');
+  const prisma = new PrismaClient();
+  const db = prisma as unknown as PrismaService;
+  const lifetime = new LifetimeCodeService(db);
+  const promos = new PromoService(db);
+  const tag = `ltp-test-${Date.now()}`;
+  let biz: string;
+  let other: string;
+
+  async function makeBusiness(suffix: string): Promise<string> {
+    const m = await prisma.merchant.create({
+      data: {
+        name: `${tag} ${suffix}`,
+        email: `${tag}-${suffix}@example.test`,
+        business: { create: { name: `${tag} ${suffix}`, slug: `${tag}-${suffix}` } },
+      },
+      include: { business: true },
+    });
+    return m.business!.id;
+  }
+
+  beforeAll(async () => {
+    biz = await makeBusiness('a');
+    other = await makeBusiness('b');
+  });
+
+  afterAll(async () => {
+    await prisma.lifetimeCode.deleteMany({ where: { batch: tag } });
+    await prisma.merchant.deleteMany({ where: { email: { startsWith: tag } } });
+    await prisma.promoCode.deleteMany({ where: { code: { startsWith: tag.toUpperCase() } } });
+    await prisma.$disconnect();
+  });
+
+  const sub = (businessId: string) => prisma.subscription.findUnique({ where: { businessId } });
+
+  it('a lifetime promo grants its plan for good (no end date)', async () => {
+    await promos.create({
+      code: `${tag}-LIFE`, tier: 'GROWTH', freeMonths: null, maxRedemptions: 5,
+    });
+    const state = await promos.redeem(biz, `${tag}-life`, false);
+    expect(state).toMatchObject({ effectiveTier: 'GROWTH', status: 'ACTIVE', interval: 'LIFETIME' });
+    expect(state.trialEndsAt).toBeNull();
+  });
+
+  it('AppSumo codes never pull the plan below the lifetime promo, and stack above it', async () => {
+    const codes = await lifetime.generate(3, tag);
+    expect((await lifetime.redeem(biz, codes[0], false)).effectiveTier).toBe('GROWTH'); // 1 code = Starter < Growth
+    expect((await lifetime.redeem(biz, codes[1], false)).effectiveTier).toBe('GROWTH'); // 2 codes = Growth
+    expect((await lifetime.redeem(biz, codes[2], false)).effectiveTier).toBe('PRO'); // 3 codes = Pro
+    await lifetime.revoke(codes);
+    // Every AppSumo code refunded: the lifetime promo still holds.
+    expect(await sub(biz)).toMatchObject({ plan: 'GROWTH', status: 'ACTIVE', interval: 'LIFETIME' });
+  });
+
+  it('a higher lifetime promo lifts an AppSumo lifetime plan; a lower one is refused', async () => {
+    const [c] = await lifetime.generate(1, tag);
+    await lifetime.redeem(other, c, false); // Starter for life
+    await promos.create({ code: `${tag}-LOW`, tier: 'STARTER', freeMonths: null, maxRedemptions: 5 });
+    await expect(promos.redeem(other, `${tag}-LOW`, false)).rejects.toThrow(/lifetime plan/);
+    await promos.create({ code: `${tag}-HIGH`, tier: 'PRO', freeMonths: null, maxRedemptions: 5 });
+    expect((await promos.redeem(other, `${tag}-HIGH`, false)).effectiveTier).toBe('PRO');
+  });
+
+  it('timed promos still expire, and may now run past 36 months', async () => {
+    const third = await makeBusiness('c');
+    await promos.create({ code: `${tag}-LONG`, tier: 'STARTER', freeMonths: 60, maxRedemptions: 5 });
+    const state = await promos.redeem(third, `${tag}-LONG`, false);
+    expect(state.status).toBe('TRIALING');
+    const days = (new Date(state.trialEndsAt!).getTime() - Date.now()) / 86400_000;
+    expect(days).toBeGreaterThan(59 * 30);
+  });
+});
