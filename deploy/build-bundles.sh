@@ -69,7 +69,7 @@ export NEXT_PUBLIC_BUILT_AT="$BUILT_AT"
 # $1 = workspace dir under apps/, $2 = bundle dir under $WEB_OUT_DIR/
 build_next() {
   local app="$1" dest="$OUT/$WEB_OUT_DIR/$2"
-  echo "▸ building $app…"
+  echo "▸ building ${app}…"
   rm -rf "$REPO/apps/$app/.next"
   ( cd "$REPO" && npm run -w "apps/$app" build >/dev/null )
   rm -rf "$dest"; mkdir -p "$dest"
