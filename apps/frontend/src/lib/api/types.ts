@@ -258,6 +258,8 @@ export interface Card {
 
 export interface CardDetail extends Card {
   recentStamps: StampEntry[];
+  /** False when the business's plan removes the "Powered by Stamposa" badge. */
+  showPoweredBy: boolean;
 }
 
 export interface JoinResult {
@@ -412,6 +414,8 @@ export interface PublicBusiness {
   style: CardStyle;
   consentText: string;
   acceptingJoins: boolean;
+  /** False when the business's plan removes the "Powered by Stamposa" badge. */
+  showPoweredBy: boolean;
 }
 
 /** Merchant-facing menu & info-page fields. All optional; nulls hide sections. */
@@ -439,6 +443,8 @@ export interface PublicBusinessInfo extends BusinessInfo {
   slug: string;
   brandColor: string | null;
   logoUrl: string | null;
+  /** False when the business's plan removes the "Powered by Stamposa" badge. */
+  showPoweredBy: boolean;
 }
 
 // ── Analytics, ledger, exports ──────────────────────────────────────────

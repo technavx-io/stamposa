@@ -28,6 +28,7 @@ import {
   toStampDto,
 } from './loyalty.presenters';
 import { Identifier } from '../common/identifier.service';
+import { entitlementsOf } from '../billing/entitlements.service';
 
 const CODE_CREATE_ATTEMPTS = 5;
 const RECENT_STAMPS_ON_CARD = 15;
@@ -143,7 +144,13 @@ export class MembershipsService {
       },
     });
     if (!membership) throw notFound('CARD_NOT_FOUND', 'Card not found.');
-    return toCardDetailDto(membership, this.urls());
+    const subscription = await this.prisma.subscription.findUnique({
+      where: { businessId: membership.businessId },
+    });
+    return {
+      ...toCardDetailDto(membership, this.urls()),
+      showPoweredBy: !entitlementsOf(subscription).limits.badgeRemoved,
+    };
   }
 
   // ── Business surfaces (staff console + merchant portal) ───────────────

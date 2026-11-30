@@ -176,7 +176,10 @@ export default function BillingPage() {
           <Spinner />
         </div>
       ) : (
-        <CurrentPlanCard sub={sub.data} />
+        <CurrentPlanCard
+          sub={sub.data}
+          plan={plans.data?.find((p) => p.tier === sub.data.effectiveTier)}
+        />
       )}
 
       {sub.data && (
@@ -271,7 +274,31 @@ function PromoRedeemCard({
   );
 }
 
-function CurrentPlanCard({ sub }: { sub: SubscriptionState }) {
+/** "Unlimited" for null, otherwise the number with a singular/plural noun. */
+function quantity(n: number | null, one: string, many: string): string {
+  if (n === null) return `Unlimited ${many}`;
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** The headline allowances of a plan, shown under the current plan name. */
+function planAllowances(plan: Plan): string[] {
+  const l = plan.limits;
+  const analytics =
+    l.analyticsHistoryDays === null
+      ? 'Full analytics history'
+      : l.analyticsHistoryDays <= 1
+        ? "Today's analytics"
+        : `${l.analyticsHistoryDays}-day analytics history`;
+  return [
+    quantity(l.maxManagers, 'manager', 'managers'),
+    quantity(l.staffDevices, 'staff device', 'staff devices'),
+    quantity(l.liveCampaigns, 'live campaign', 'live campaigns'),
+    analytics,
+    l.badgeRemoved ? 'No "Powered by Stamposa" badge' : '"Powered by Stamposa" badge shown',
+  ];
+}
+
+function CurrentPlanCard({ sub, plan }: { sub: SubscriptionState; plan?: Plan }) {
   const trialing = sub.status === 'TRIALING';
   const lifetime = sub.interval === 'LIFETIME';
   const showRenewal =
@@ -304,6 +331,28 @@ function CurrentPlanCard({ sub }: { sub: SubscriptionState }) {
           </Button>
         )}
       </div>
+
+      {plan && (
+        <div className="mt-5 border-t border-line-soft pt-4">
+          <p className="text-[13px] font-medium text-muted">What your plan includes</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {planAllowances(plan).map((item) => (
+              <li
+                key={item}
+                className="rounded-full border border-line-soft bg-canvas/60 px-2.5 py-1 text-[12.5px] text-body"
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
+          {plan.limits.maxManagers !== 0 && (
+            <p className="mt-2 text-[12.5px] text-muted">
+              Assign managers in Staff: add a member with the Manager role, or use &ldquo;Make
+              manager&rdquo; on an existing one.
+            </p>
+          )}
+        </div>
+      )}
 
       {lifetime && sub.status === 'ACTIVE' && (
         <div className="mt-5 border-t border-line-soft pt-4 text-[13.5px]">

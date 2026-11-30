@@ -9,6 +9,7 @@ import { defaultConsentText } from '../loyalty/memberships.service';
 import { resolveCardStyle } from '../loyalty/card-style.util';
 import { CardStyleDto } from '../loyalty/dto/loyalty.dto';
 import { PublicBusinessInfoDto } from '../businesses/dto/business-info.dto';
+import { entitlementsOf } from '../billing/entitlements.service';
 
 class PublicCampaignDto {
   @ApiProperty({ example: 'Coffee Lovers Card' })
@@ -54,6 +55,9 @@ class PublicBusinessDto {
 
   @ApiProperty({ description: 'False when no campaign is live (join disabled)' })
   acceptingJoins: boolean;
+
+  @ApiProperty({ description: 'False when the plan removes the "Powered by Stamposa" badge' })
+  showPoweredBy: boolean;
 }
 
 /** Unauthenticated data behind the QR join page. Deliberately minimal. */
@@ -78,6 +82,7 @@ export class PublicController {
           orderBy: { createdAt: 'asc' },
           take: 1,
         },
+        subscription: true,
       },
     });
     if (!business) throw notFound('BUSINESS_NOT_FOUND', 'This business does not exist.');
@@ -114,6 +119,7 @@ export class PublicController {
       ),
       consentText: business.consentText ?? defaultConsentText(business.name),
       acceptingJoins: campaign !== null,
+      showPoweredBy: !entitlementsOf(business.subscription).limits.badgeRemoved,
     };
   }
 
@@ -128,6 +134,7 @@ export class PublicController {
   async businessInfo(@Param('slug') slug: string): Promise<PublicBusinessInfoDto> {
     const business = await this.prisma.business.findUnique({
       where: { slug: slug.toLowerCase() },
+      include: { subscription: true },
     });
     if (!business || business.suspendedAt !== null) {
       throw notFound('BUSINESS_NOT_FOUND', 'This business does not exist.');
@@ -152,6 +159,7 @@ export class PublicController {
       linkedinUrl: business.linkedinUrl,
       tiktokUrl: business.tiktokUrl,
       whatsappUrl: business.whatsappUrl,
+      showPoweredBy: !entitlementsOf(business.subscription).limits.badgeRemoved,
     };
   }
 }

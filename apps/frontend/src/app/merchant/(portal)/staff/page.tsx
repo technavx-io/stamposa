@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { KeyRound, Link2, UserPlus } from 'lucide-react';
 import { ApiError } from '@/lib/api/client';
-import { merchantApi } from '@/lib/api/endpoints';
+import { merchantApi, publicApi } from '@/lib/api/endpoints';
 import type { StaffMember } from '@/lib/api/types';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@stamposa/ui/components/button';
@@ -31,6 +31,15 @@ type FormValues = z.infer<typeof schema>;
 export default function StaffPage() {
   const [addOpen, setAddOpen] = useState(false);
   const staff = useQuery({ queryKey: ['merchant', 'staff'], queryFn: merchantApi.listStaff });
+  const sub = useQuery({ queryKey: ['merchant', 'subscription'], queryFn: merchantApi.subscription });
+  const plans = useQuery({
+    queryKey: ['public', 'plans'],
+    queryFn: publicApi.plans,
+    staleTime: 60 * 60 * 1000,
+  });
+  const maxManagers = plans.data?.find((p) => p.tier === sub.data?.effectiveTier)?.limits.maxManagers;
+  const activeManagers =
+    staff.data?.filter((m) => m.role === 'MANAGER' && m.isActive).length ?? 0;
 
   return (
     <>
@@ -50,6 +59,17 @@ export default function StaffPage() {
         <span className="font-mono text-body">{typeof window !== 'undefined' ? `${window.location.origin}/staff` : '/staff'}</span>
         &nbsp;— share it with your team.
       </p>
+
+      {maxManagers !== undefined && staff.data && (
+        <p className="mb-4 rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-muted">
+          <span className="font-medium text-body">
+            Managers: {activeManagers} of {maxManagers === null ? 'unlimited' : maxManagers}
+          </span>
+          {maxManagers === 0
+            ? ' — your plan does not include managers. Upgrade to promote staff.'
+            : ' — add a member with the Manager role, or use “Make manager” on an existing one. Managers get team stats and a longer undo window.'}
+        </p>
+      )}
 
       <Panel>
         {staff.isPending ? (

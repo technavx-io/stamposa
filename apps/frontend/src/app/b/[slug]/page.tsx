@@ -94,9 +94,11 @@ export default async function BusinessInfoPage({
       {/* Subtle top bar so a visitor arriving from an Instagram bio still
           sees the Stamposa source. Non-intrusive by design. */}
       <header className="relative z-10 flex items-center justify-between px-5 pt-5 sm:px-8">
-        <span className="text-xs font-semibold uppercase tracking-[0.16em] text-white/40">
-          Stamposa
-        </span>
+        {b.showPoweredBy !== false && (
+          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-white/40">
+            Stamposa
+          </span>
+        )}
       </header>
 
       <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pb-16 pt-8 sm:pt-12">
@@ -246,9 +248,11 @@ export default async function BusinessInfoPage({
           </Link>
         </div>
 
-        <p className="mt-6 text-center text-xs text-white/40">
-          Powered by <span className="font-medium text-white/60">Stamposa</span>
-        </p>
+        {b.showPoweredBy !== false && (
+          <p className="mt-6 text-center text-xs text-white/40">
+            Powered by <span className="font-medium text-white/60">Stamposa</span>
+          </p>
+        )}
       </main>
     </div>
   );

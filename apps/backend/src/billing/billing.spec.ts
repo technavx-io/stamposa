@@ -97,6 +97,13 @@ describe('plan catalog', () => {
     expect(PLANS.STARTER.limits.broadcastsPerMonth).toBe(2);
     expect(PLANS.GROWTH.limits.broadcastsPerMonth).toBe(30);
     expect(PLANS.PRO.limits.broadcastsPerMonth).toBeNull();
+    // Single-campaign product and a 90-day analytics ceiling on every tier
+    // (AppSumo PDP must match — reviewer notes 2026-11-30).
+    for (const p of ALL_PLANS) expect(p.limits.liveCampaigns).toBe(1);
+    expect(PLANS.GROWTH.limits.analyticsHistoryDays).toBe(90);
+    expect(PLANS.PRO.limits.analyticsHistoryDays).toBe(90);
+    expect(PLANS.GROWTH.limits.badgeRemoved).toBe(true);
+    expect(PLANS.PRO.limits.maxManagers).toBeNull();
   });
 
   it('recommends exactly one plan', () => {

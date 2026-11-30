@@ -20,13 +20,17 @@ export interface PlanLimits {
   staffDevices: number;
   /** Active staff members holding the MANAGER role. null = unlimited. */
   maxManagers: Limit;
-  /** Live (non-archived) campaigns at once. */
+  /**
+   * Live (non-archived) campaigns at once. Every plan is 1 for now: the join,
+   * stamping and dashboard flows all run on a single campaign (see
+   * CampaignsService.create). Raise this only once multi-campaign ships.
+   */
   liveCampaigns: Limit;
   /** Enrolled customers (members). */
   customers: Limit;
   /** Wallet push broadcasts per calendar month (0 = feature off). */
   broadcastsPerMonth: Limit;
-  /** Days of analytics history; 1 = today only, null = full history. */
+  /** Days of analytics history; 1 = today only. The Analytics page tops out at 90 days. */
   analyticsHistoryDays: Limit;
   /** Card colour / image / emoji customization. */
   cardCustomization: boolean;
@@ -101,6 +105,7 @@ export const PLANS: Record<PlanTier, Plan> = {
       'Unlimited customers',
       '2 wallet broadcasts / month',
       '2 staff devices',
+      '1 manager',
       'CSV export',
       '7-day analytics',
     ],
@@ -115,10 +120,10 @@ export const PLANS: Record<PlanTier, Plan> = {
     limits: {
       staffDevices: 5,
       maxManagers: 3,
-      liveCampaigns: 3,
+      liveCampaigns: 1,
       customers: null,
       broadcastsPerMonth: 30,
-      analyticsHistoryDays: null,
+      analyticsHistoryDays: 90,
       cardCustomization: true,
       csvExport: true,
       badgeRemoved: true,
@@ -126,11 +131,11 @@ export const PLANS: Record<PlanTier, Plan> = {
     features: [
       'Everything in Starter',
       '30 wallet broadcasts / month',
-      '3 live campaigns',
       '5 staff devices',
+      'Up to 3 managers',
       'Custom card look & image',
-      'Full analytics history',
-      'No Stamposa badge',
+      '90-day analytics history',
+      'No "Powered by Stamposa" badge',
     ],
     comingSoon: [],
     recommended: true,
@@ -143,10 +148,10 @@ export const PLANS: Record<PlanTier, Plan> = {
     limits: {
       staffDevices: 15,
       maxManagers: null,
-      liveCampaigns: null,
+      liveCampaigns: 1,
       customers: null,
       broadcastsPerMonth: null,
-      analyticsHistoryDays: null,
+      analyticsHistoryDays: 90,
       cardCustomization: true,
       csvExport: true,
       badgeRemoved: true,
@@ -154,8 +159,8 @@ export const PLANS: Record<PlanTier, Plan> = {
     features: [
       'Everything in Growth',
       'Unlimited wallet broadcasts',
-      'Unlimited campaigns',
       '15 staff devices',
+      'Unlimited managers',
     ],
     comingSoon: [],
     recommended: false,

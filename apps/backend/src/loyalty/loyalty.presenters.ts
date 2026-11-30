@@ -143,7 +143,7 @@ export function toCardDto(m: MembershipWithBusinessCampaign, urls: PresenterUrls
 export function toCardDetailDto(
   m: MembershipWithBusinessCampaign & { stamps: (Stamp & { staff: Staff | null })[] },
   urls: PresenterUrls,
-): CardDetailDto {
+): Omit<CardDetailDto, 'showPoweredBy'> {
   return {
     ...toCardDto(m, urls),
     recentStamps: m.stamps.map(toStampDto),

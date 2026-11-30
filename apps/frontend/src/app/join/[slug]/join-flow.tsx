@@ -256,9 +256,11 @@ export function JoinFlow({ slug }: { slug: string }) {
           )}
         </div>
 
-        <p className="text-center text-xs text-white/40">
-          Powered by <span className="font-medium text-white/60">Stamposa</span>
-        </p>
+        {b.showPoweredBy !== false && (
+          <p className="text-center text-xs text-white/40">
+            Powered by <span className="font-medium text-white/60">Stamposa</span>
+          </p>
+        )}
       </section>
     </JoinShell>
   );

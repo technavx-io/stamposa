@@ -9,6 +9,8 @@ export type PlanTier = 'FREE' | 'STARTER' | 'GROWTH' | 'PRO';
 
 export interface PlanLimits {
   staffDevices: number;
+  /** Active staff with the MANAGER role; null = unlimited. */
+  maxManagers: number | null;
   liveCampaigns: number | null;
   customers: number | null;
   broadcastsPerMonth: number | null;

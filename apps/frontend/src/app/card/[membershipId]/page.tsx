@@ -412,9 +412,11 @@ function LiveCard({ membershipId }: { membershipId: string }) {
           <Link href="/my-cards" className="font-medium text-brand-600 hover:text-brand-700">
             All my cards
           </Link>
-          <span>
-            Powered by <span className="font-medium text-muted">Stamposa</span>
-          </span>
+          {c.showPoweredBy !== false && (
+            <span>
+              Powered by <span className="font-medium text-muted">Stamposa</span>
+            </span>
+          )}
         </div>
       </div>
     </div>

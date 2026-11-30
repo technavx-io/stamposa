@@ -154,6 +154,9 @@ export class CardDto {
 export class CardDetailDto extends CardDto {
   @ApiProperty({ type: StampDto, isArray: true, description: 'Most recent stamps, newest first' })
   recentStamps: StampDto[];
+
+  @ApiProperty({ description: 'False when the business plan removes the "Powered by Stamposa" badge' })
+  showPoweredBy: boolean;
 }
 
 export class JoinResultDto {
