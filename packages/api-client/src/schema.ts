@@ -72,6 +72,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/merchant/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a password-reset link (silent for unknown emails) */
+        post: operations["AuthController_requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/merchant/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Consume the reset link token, set a new password, and sign the merchant in */
+        post: operations["AuthController_resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/merchant/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the merchant’s own password (requires current password) */
+        post: operations["AuthController_changeMerchantPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/merchant/update-name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Update the merchant owner’s display name */
+        post: operations["AuthController_updateMerchantName"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/merchant/change-email/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a login-email change: verify password, email a code to the new address */
+        post: operations["AuthController_requestMerchantEmailChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/merchant/change-email/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the code sent to the new address and update the login email */
+        post: operations["AuthController_confirmMerchantEmailChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/staff/login": {
         parameters: {
             query?: never;
@@ -83,6 +185,57 @@ export interface paths {
         put?: never;
         /** Log a staff member in with email + password */
         post: operations["AuthController_loginStaff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/staff/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the staff member’s own password (requires current password) */
+        post: operations["AuthController_changeStaffPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/staff/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a staff password-reset link (silent for unknown / inactive emails) */
+        post: operations["AuthController_requestStaffPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/staff/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Consume the staff reset token, set a new password, and sign the staff in */
+        post: operations["AuthController_resetStaffPassword"];
         delete?: never;
         options?: never;
         head?: never;
@@ -619,6 +772,42 @@ export interface paths {
         patch: operations["BusinessesController_update"];
         trace?: never;
     };
+    "/v1/merchant/business/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the public /b/<slug> info-page fields */
+        get: operations["BusinessesController_getInfo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update the public /b/<slug> info-page fields */
+        patch: operations["BusinessesController_updateInfo"];
+        trace?: never;
+    };
+    "/v1/merchant/business/menu-pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build a menu PDF from uploaded photos and set it as this business’s menuUrl. */
+        post: operations["BusinessesController_uploadMenuImages"];
+        /** Remove the uploaded menu PDF and clear menuUrl. */
+        delete: operations["BusinessesController_removeMenuPdf"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/merchant/business/logo": {
         parameters: {
             query?: never;
@@ -706,6 +895,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/redeem/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a promo or lifetime-deal code without claiming it */
+        post: operations["PublicRedeemController_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/merchant/subscription": {
         parameters: {
             query?: never;
@@ -766,7 +972,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Redeem a promo code for a free plan period */
+        /** Redeem a promo code (timed free plan) or a lifetime code (AppSumo, stackable) */
         post: operations["MerchantSubscriptionController_redeem"];
         delete?: never;
         options?: never;
@@ -824,6 +1030,143 @@ export interface paths {
         head?: never;
         /** Enable or disable a promo code */
         patch: operations["PromoAdminController_setActive"];
+        trace?: never;
+    };
+    "/v1/admin/promo-codes/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List promo code batches with redemption counts */
+        get: operations["PromoAdminController_listBatches"];
+        put?: never;
+        /** Generate a batch of unique one-use promo codes */
+        post: operations["PromoAdminController_createBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/promo-codes/batches/{id}/codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every code in a batch with who redeemed it (CSV export) */
+        get: operations["PromoAdminController_batchCodes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/promo-codes/batches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Enable or disable every code in a batch */
+        patch: operations["PromoAdminController_setBatchActive"];
+        trace?: never;
+    };
+    "/v1/admin/lifetime-codes/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts of lifetime codes: total, redeemed, revoked, available */
+        get: operations["LifetimeCodeAdminController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/lifetime-codes/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Generated lifetime-code batches with redemption counts */
+        get: operations["LifetimeCodeAdminController_batches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/lifetime-codes/batches/{batch}/codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every code in a batch with its state, for the AppSumo CSV */
+        get: operations["LifetimeCodeAdminController_batchCodes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/lifetime-codes/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mint a batch of single-use lifetime codes for the AppSumo CSV */
+        post: operations["LifetimeCodeAdminController_generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/lifetime-codes/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke refunded codes and recompute each holder's plan */
+        post: operations["LifetimeCodeAdminController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/merchant/campaigns": {
@@ -1496,6 +1839,521 @@ export interface paths {
         patch: operations["AdminFeedbackController_setStatus"];
         trace?: never;
     };
+    "/v1/public/leads/subscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Opt in for Stamposa product updates */
+        post: operations["PublicLeadsController_subscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/leads/unsubscribe/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One-click unsubscribe page (idempotent) */
+        get: operations["PublicLeadsController_unsubscribeGet"];
+        put?: never;
+        /** Record a reason for the unsubscribe */
+        post: operations["PublicLeadsController_unsubscribePost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Paginated marketing leads with filters */
+        get: operations["AdminLeadsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/leads/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Subscriber count and last-90-days trend */
+        get: operations["AdminLeadsController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/leads/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CSV export of the filtered lead set */
+        get: operations["AdminLeadsController_exportCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/leads/{id}/subscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Admin cleanup — force-unsubscribe a lead */
+        delete: operations["AdminLeadsController_adminUnsubscribe"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/leads/broadcast/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a preview broadcast to the current admin */
+        post: operations["AdminLeadsController_testBroadcast"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/leads/broadcast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a broadcast to every subscribed lead */
+        post: operations["AdminLeadsController_broadcast"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/ordering": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ordering settings, menu and tables */
+        get: operations["MerchantOrderingController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/ordering/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Switch ordering on/off, set currency and tax */
+        patch: operations["MerchantOrderingController_updateSettings"];
+        trace?: never;
+    };
+    "/v1/merchant/ordering/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Full menu, including sold-out dishes */
+        get: operations["MerchantOrderingController_menu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/ordering/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a menu section */
+        post: operations["MerchantOrderingController_createCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/ordering/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a section (its dishes become uncategorised) */
+        delete: operations["MerchantOrderingController_deleteCategory"];
+        options?: never;
+        head?: never;
+        /** Rename or reorder a menu section */
+        patch: operations["MerchantOrderingController_updateCategory"];
+        trace?: never;
+    };
+    "/v1/merchant/ordering/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a dish */
+        post: operations["MerchantOrderingController_createItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/ordering/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a dish (past bills keep it) */
+        delete: operations["MerchantOrderingController_deleteItem"];
+        options?: never;
+        head?: never;
+        /** Edit a dish, mark it sold out or a chef’s pick */
+        patch: operations["MerchantOrderingController_updateItem"];
+        trace?: never;
+    };
+    "/v1/merchant/ordering/tables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tables with their order links */
+        get: operations["MerchantOrderingController_tables"];
+        put?: never;
+        /** Add a table */
+        post: operations["MerchantOrderingController_createTable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/ordering/tables/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a table that has never been billed */
+        delete: operations["MerchantOrderingController_deleteTable"];
+        options?: never;
+        head?: never;
+        /** Rename a table or switch it off */
+        patch: operations["MerchantOrderingController_updateTable"];
+        trace?: never;
+    };
+    "/v1/merchant/ordering/tables/{id}/rotate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a new QR link (the old printed QR stops working) */
+        post: operations["MerchantOrderingController_rotateTable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/ordering/tables/{id}/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Table QR code (data URL) for on-screen preview */
+        get: operations["MerchantOrderingController_tableQr"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/ordering/tables/{id}/qr.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Printable table QR code PNG */
+        get: operations["MerchantOrderingController_tableQrPng"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ordering/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active orders, open bills and questions waiting for staff */
+        get: operations["OrderingBoardController_board"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ordering/orders/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept, prepare, mark ready, serve or cancel an order */
+        post: operations["OrderingBoardController_updateStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ordering/bills/{id}/settle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a table bill paid and free the table */
+        post: operations["OrderingBoardController_settle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ordering/questions/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply to a guest's question */
+        post: operations["OrderingBoardController_answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/tables/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Business, table and menu for the guest ordering page */
+        get: operations["PublicOrderingController_table"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/tables/{token}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The table's running bill, order progress and answers (polled) */
+        get: operations["PublicOrderingController_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/tables/{token}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send an order to the counter */
+        post: operations["PublicOrderingController_placeOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/tables/{token}/bill-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask staff to bring the bill */
+        post: operations["PublicOrderingController_requestBill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/tables/{token}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask about a dish — the assistant or staff answers */
+        post: operations["PublicOrderingController_ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/tables/{token}/questions/{id}/escalate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand an assistant-answered question to staff */
+        post: operations["PublicOrderingController_escalate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customer/memberships": {
         parameters: {
             query?: never;
@@ -1581,6 +2439,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/merchant/handoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate a one-time cross-device sign-in QR (5-min TTL, single-use). */
+        post: operations["HandoffController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/handoff/consume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Consume a handoff token and mint a fresh merchant session (public). */
+        post: operations["HandoffController_consume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/public/businesses/{slug}": {
         parameters: {
             query?: never;
@@ -1590,6 +2482,23 @@ export interface paths {
         };
         /** Business info shown on the customer join page */
         get: operations["PublicController_business"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/businesses/{slug}/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public info shown on the /b/<slug> menu & info page */
+        get: operations["PublicController_businessInfo"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1680,6 +2589,8 @@ export interface components {
             phone: string | null;
             /** @example https://g.page/r/CaBcDeFgHiJkL/review */
             googleReviewUrl: string | null;
+            /** @description Guests can order from table QR codes */
+            orderingEnabled: boolean;
             /**
              * @description Customer registration link encoded in the QR code
              * @example http://localhost:3000/join/brew-and-bean
@@ -1739,6 +2650,38 @@ export interface components {
             email: string;
             /** @example password123 */
             password: string;
+        };
+        ForgotPasswordDto: {
+            /** @example owner@brewbean.com */
+            email: string;
+        };
+        ResetPasswordDto: {
+            /** @description Opaque token from the emailed reset link. */
+            token: string;
+            /** @example newpassword123 */
+            newPassword: string;
+        };
+        ChangePasswordDto: {
+            /** @description Current password for verification */
+            currentPassword: string;
+            /** @description New password (min 8 chars) */
+            newPassword: string;
+        };
+        UpdateMerchantNameDto: {
+            /** @example Asha Patel */
+            name: string;
+        };
+        ChangeEmailRequestDto: {
+            /** @example new-owner@brewbean.com */
+            newEmail: string;
+            /** @description Current password (for re-authentication) */
+            currentPassword: string;
+        };
+        ChangeEmailConfirmDto: {
+            /** @example new-owner@brewbean.com */
+            newEmail: string;
+            /** @example 123456 */
+            code: string;
         };
         RequestOtpDto: {
             /**
@@ -1959,6 +2902,58 @@ export interface components {
             notifyWeeklyDigest?: boolean;
             notifyStaffInactive?: boolean;
         };
+        BusinessInfoDto: {
+            menuUrl: string | null;
+            aboutText: string | null;
+            address: string | null;
+            phone: string | null;
+            websiteUrl: string | null;
+            hoursText: string | null;
+            contactEmail: string | null;
+            googleMapsUrl: string | null;
+            instagramUrl: string | null;
+            facebookUrl: string | null;
+            youtubeUrl: string | null;
+            xUrl: string | null;
+            linkedinUrl: string | null;
+            tiktokUrl: string | null;
+            whatsappUrl: string | null;
+        };
+        UpdateBusinessInfoDto: {
+            /**
+             * @description Where "View menu" sends customers. Any public URL works.
+             * @example https://www.zomato.com/bengaluru/waffle-cafe/menu
+             */
+            menuUrl?: Record<string, never>;
+            /** @description Short about description shown on the page. */
+            aboutText?: Record<string, never>;
+            /** @example 12 MG Road, Indiranagar, Bengaluru 560038 */
+            address?: Record<string, never>;
+            /** @example +91 80 4123 4567 */
+            phone?: Record<string, never>;
+            /** @example https://www.wafflecafe.in */
+            websiteUrl?: Record<string, never>;
+            /** @example Mon–Sat · 10am–10pm */
+            hoursText?: Record<string, never>;
+            /** @example hello@wafflecafe.in */
+            contactEmail?: Record<string, never>;
+            /** @example https://maps.app.goo.gl/AbC123 */
+            googleMapsUrl?: Record<string, never>;
+            /** @example https://instagram.com/wafflecafe */
+            instagramUrl?: Record<string, never>;
+            /** @example https://facebook.com/wafflecafe */
+            facebookUrl?: Record<string, never>;
+            /** @example https://youtube.com/@wafflecafe */
+            youtubeUrl?: Record<string, never>;
+            /** @example https://x.com/wafflecafe */
+            xUrl?: Record<string, never>;
+            /** @example https://linkedin.com/company/wafflecafe */
+            linkedinUrl?: Record<string, never>;
+            /** @example https://tiktok.com/@wafflecafe */
+            tiktokUrl?: Record<string, never>;
+            /** @example https://wa.me/919876543210 */
+            whatsappUrl?: Record<string, never>;
+        };
         QrResponseDto: {
             /** @example http://localhost:3000/join/brew-and-bean */
             joinUrl: string;
@@ -1967,6 +2962,7 @@ export interface components {
         };
         PlanLimitsDto: {
             staffDevices: number;
+            maxManagers: number | null;
             liveCampaigns: number | null;
             customers: number | null;
             broadcastsPerMonth: number | null;
@@ -1996,6 +2992,31 @@ export interface components {
             comingSoon: string[];
             recommended: boolean;
         };
+        RedeemRequestDto: {
+            /** @description Redemption id from a card/search payload */
+            redemptionId?: string;
+            /**
+             * @description Voucher code as shown on the customer card
+             * @example RX7K-9QZ2
+             */
+            code?: string;
+        };
+        RedeemPreviewDto: {
+            /**
+             * @description Lifetime-deal (AppSumo) code or a promo code
+             * @enum {string}
+             */
+            kind: "LIFETIME_DEAL" | "PROMO";
+            /**
+             * @description Plan granted (for a first lifetime-deal code)
+             * @enum {string}
+             */
+            tier: "STARTER" | "GROWTH" | "PRO";
+            /** @description Free months; null = lifetime */
+            freeMonths: number | null;
+            /** @description More codes of this kind raise the plan */
+            stackable: boolean;
+        };
         SubscriptionStateDto: {
             /**
              * @description Plan on file
@@ -2012,7 +3033,7 @@ export interface components {
             /** @enum {string} */
             status: "TRIALING" | "ACTIVE" | "PAST_DUE" | "CANCELED" | "EXPIRED";
             /** @enum {string} */
-            interval: "MONTHLY" | "YEARLY";
+            interval: "MONTHLY" | "YEARLY" | "LIFETIME";
             /** Format: date-time */
             trialEndsAt: string | null;
             /** @description Whole days left in the trial */
@@ -2033,21 +3054,13 @@ export interface components {
             /** @description Hosted Dodo checkout URL to redirect the merchant to */
             checkoutUrl: string;
         };
-        RedeemRequestDto: {
-            /** @description Redemption id from a card/search payload */
-            redemptionId?: string;
-            /**
-             * @description Voucher code as shown on the customer card
-             * @example RX7K-9QZ2
-             */
-            code?: string;
-        };
         PromoCodeDto: {
             id: string;
             code: string;
             /** @enum {string} */
             tier: "FREE" | "STARTER" | "GROWTH" | "PRO";
-            freeMonths: number;
+            /** @description null = lifetime */
+            freeMonths: number | null;
             maxRedemptions: number;
             redeemedCount: number;
             active: boolean;
@@ -2068,10 +3081,10 @@ export interface components {
              */
             tier: "STARTER" | "GROWTH" | "PRO";
             /**
-             * @description Length of the free grant in months
+             * @description Length of the free grant in months (1–120); null = lifetime, never expires
              * @example 6
              */
-            freeMonths: number;
+            freeMonths: number | null;
             /**
              * @description Total redemptions allowed
              * @example 30
@@ -2082,6 +3095,117 @@ export interface components {
         };
         SetPromoActiveDto: {
             active: boolean;
+        };
+        PromoBatchDto: {
+            id: string;
+            label: string;
+            prefix: string;
+            /** @enum {string} */
+            tier: "FREE" | "STARTER" | "GROWTH" | "PRO";
+            /** @description null = lifetime */
+            freeMonths: number | null;
+            codeCount: number;
+            /** @description Codes already redeemed */
+            redeemedCount: number;
+            /** @description Codes currently switched on */
+            activeCount: number;
+            /** Format: date-time */
+            expiresAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreatePromoBatchDto: {
+            /**
+             * @description Name for this batch
+             * @example Diwali influencers
+             */
+            label: string;
+            /**
+             * @description First block of every code (2–12 letters/numbers); derived from the name if blank
+             * @example DIWALI
+             */
+            prefix?: string;
+            /**
+             * @description How many unique codes to create (each works once)
+             * @example 50
+             */
+            count: number;
+            /**
+             * @default GROWTH
+             * @enum {string}
+             */
+            tier: "STARTER" | "GROWTH" | "PRO";
+            /**
+             * @description Length of the free grant in months (1–120); null = lifetime, never expires
+             * @example 3
+             */
+            freeMonths: number | null;
+            /** @description Optional ISO date after which the codes stop working */
+            expiresAt?: string;
+        };
+        CreatePromoBatchResponseDto: {
+            batch: components["schemas"]["PromoBatchDto"];
+            codes: string[];
+        };
+        PromoBatchCodeDto: {
+            code: string;
+            active: boolean;
+            /** Format: date-time */
+            redeemedAt: string | null;
+            businessName: string | null;
+        };
+        PromoBatchCodesDto: {
+            batch: components["schemas"]["PromoBatchDto"];
+            codes: components["schemas"]["PromoBatchCodeDto"][];
+        };
+        LifetimeCodeSummaryDto: {
+            total: number;
+            redeemed: number;
+            revoked: number;
+            available: number;
+        };
+        LifetimeBatchDto: {
+            batch: string;
+            total: number;
+            redeemed: number;
+            revoked: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        LifetimeBatchCodeDto: {
+            code: string;
+            /** Format: date-time */
+            redeemedAt: string | null;
+            /** Format: date-time */
+            revokedAt: string | null;
+            businessName: string | null;
+        };
+        GenerateLifetimeCodesDto: {
+            /**
+             * @description How many codes to mint (AppSumo needs 1,000–10,000)
+             * @example 1000
+             */
+            count: number;
+            /**
+             * @description Label for this batch
+             * @example appsumo-2026-11
+             */
+            batch?: string;
+        };
+        GenerateLifetimeCodesResponseDto: {
+            batch: string;
+            codes: string[];
+        };
+        RevokeLifetimeCodesDto: {
+            codes: string[];
+        };
+        RevokeLifetimeCodeResultDto: {
+            code: string;
+            /** @enum {string} */
+            status: "revoked" | "already_revoked" | "not_found";
+            businessId: string | null;
+            /** @enum {string|null} */
+            newTier: "FREE" | "STARTER" | "GROWTH" | "PRO" | null;
         };
         CreateCampaignDto: {
             /** @example Coffee Lovers Card */
@@ -2100,6 +3224,16 @@ export interface components {
              * @example 1
              */
             dailyStampCap?: number;
+            /**
+             * @description Minimum minutes between two stamps for the same customer (bug #10). Required at campaign creation — no default. Range: 1 min … 24 h.
+             * @example 15
+             */
+            stampCooldownMinutes: number;
+            /**
+             * @description Days a reward voucher stays valid before it EXPIREs. Omit or send null for never-expires.
+             * @example 30
+             */
+            rewardExpiryDays?: Record<string, never>;
             /** @description Small print shown on the card and join page */
             terms?: string;
             /**
@@ -2133,6 +3267,16 @@ export interface components {
             status: "ACTIVE" | "PAUSED" | "ARCHIVED";
             /** @example 1 */
             dailyStampCap: number | null;
+            /**
+             * @description Minimum minutes between stamps for the same customer. Null on legacy campaigns created before this field existed.
+             * @example 15
+             */
+            stampCooldownMinutes: number | null;
+            /**
+             * @description Days a reward voucher stays valid. Null = never expires.
+             * @example 30
+             */
+            rewardExpiryDays: number | null;
             terms: string | null;
             /** @example #4F46E5 */
             cardColor: string | null;
@@ -2172,6 +3316,16 @@ export interface components {
              * @example 1
              */
             dailyStampCap?: number;
+            /**
+             * @description Minimum minutes between two stamps for the same customer (bug #10). Required at campaign creation — no default. Range: 1 min … 24 h.
+             * @example 15
+             */
+            stampCooldownMinutes?: number;
+            /**
+             * @description Days a reward voucher stays valid before it EXPIREs. Omit or send null for never-expires.
+             * @example 30
+             */
+            rewardExpiryDays?: Record<string, never>;
             /** @description Small print shown on the card and join page */
             terms?: string;
             /**
@@ -2227,6 +3381,11 @@ export interface components {
             rewardText: string;
             /** Format: date-time */
             earnedAt: string;
+            /**
+             * Format: date-time
+             * @description When this voucher expires. Null = never.
+             */
+            expiresAt: string | null;
         };
         MembershipListItemDto: {
             /** @description Membership id */
@@ -2381,8 +3540,13 @@ export interface components {
             rewardText: string;
             /** Format: date-time */
             earnedAt: string;
+            /**
+             * Format: date-time
+             * @description When this voucher expires. Null = never.
+             */
+            expiresAt: string | null;
             /** @enum {string} */
-            status: "PENDING" | "REDEEMED" | "VOID";
+            status: "PENDING" | "REDEEMED" | "VOID" | "EXPIRED";
             /** Format: date-time */
             redeemedAt: string | null;
             /**
@@ -2516,12 +3680,6 @@ export interface components {
             /** @description Managers only */
             team: components["schemas"]["TodayTeamMemberDto"][] | null;
         };
-        ChangePasswordDto: {
-            /** @description Current password for verification */
-            currentPassword: string;
-            /** @description New password (min 8 chars) */
-            newPassword: string;
-        };
         EnrollDto: {
             /**
              * @description The customer's phone number or email address — either identifies them
@@ -2562,27 +3720,18 @@ export interface components {
             appleDevices: number;
             /** @description Google cards among them */
             googleCards: number;
+            /** @description Reachable members with a currently-valid PENDING reward voucher (the REWARD_HOLDERS audience size). */
+            rewardHolders: number;
             /** @description Broadcasts already sent this calendar month */
             sentThisMonth: number;
             /** @description Monthly allowance for the current plan (null = unlimited) */
             monthlyLimit: number | null;
         };
         BroadcastDto: {
-            id: string;
-            title: string;
-            body: string;
-            /** @enum {string} */
-            status: "QUEUED" | "SENDING" | "SENT" | "FAILED";
-            /** @description Wallet passes reachable when the send started */
-            recipientCount: number;
-            /** @description Apple devices nudged */
-            appleDevices: number;
-            /** @description Whether Google card holders were notified */
-            googleNotified: boolean;
-            /** Format: date-time */
-            sentAt: string | null;
-            /** Format: date-time */
-            createdAt: string;
+            subject: string;
+            textBody: string;
+            htmlBody?: string;
+            tagFilter?: string;
         };
         CreateBroadcastDto: {
             /**
@@ -2595,6 +3744,12 @@ export interface components {
              * @example 20% off all drinks this Saturday — show your card at the counter.
              */
             body: string;
+            /**
+             * @description Who receives the message. REWARD_HOLDERS = only members with an unclaimed reward voucher.
+             * @default ALL_PASS_HOLDERS
+             * @enum {string}
+             */
+            audience: "ALL_PASS_HOLDERS" | "REWARD_HOLDERS";
         };
         SubmitFeedbackDto: {
             /**
@@ -2609,6 +3764,114 @@ export interface components {
         UpdateFeedbackDto: {
             /** @enum {string} */
             status: "NEW" | "REVIEWED" | "RESOLVED";
+        };
+        SubscribeLeadDto: {
+            /** @example darshan@example.com */
+            email: string;
+            name?: string;
+            /** @example website */
+            source?: string;
+            /**
+             * @example [
+             *       "ref:dubai-oct-2026"
+             *     ]
+             */
+            tags?: string[];
+        };
+        UnsubscribeReasonDto: {
+            reason?: string;
+        };
+        BroadcastTestDto: {
+            subject: string;
+            textBody: string;
+            htmlBody?: string;
+        };
+        UpdateOrderingSettingsDto: {
+            /** @description Guests can order from table QR codes */
+            orderingEnabled?: boolean;
+            /** @example INR */
+            currencyCode?: string;
+            /**
+             * @description Tax in basis points (500 = 5%)
+             * @example 500
+             */
+            orderTaxBps?: number;
+        };
+        CategoryDto: {
+            /** @example Hot drinks */
+            name: string;
+            sortOrder?: number;
+        };
+        UpdateCategoryDto: {
+            name?: string;
+            sortOrder?: number;
+        };
+        MenuItemDto: {
+            /** @example Masala chai */
+            name: string;
+            description?: string | null;
+            /**
+             * @description Price in minor units (paise)
+             * @example 12000
+             */
+            priceMinor: number;
+            categoryId?: string | null;
+            isVeg?: boolean | null;
+            isAvailable?: boolean;
+            /** @description Chef's pick */
+            isRecommended?: boolean;
+            sortOrder?: number;
+        };
+        UpdateMenuItemDto: {
+            name?: string;
+            description?: string | null;
+            priceMinor?: number;
+            categoryId?: string | null;
+            isVeg?: boolean | null;
+            isAvailable?: boolean;
+            isRecommended?: boolean;
+            sortOrder?: number;
+        };
+        TableDto: {
+            /** @example T4 */
+            label: string;
+        };
+        UpdateTableDto: {
+            label?: string;
+            isActive?: boolean;
+        };
+        UpdateOrderStatusDto: {
+            /** @enum {string} */
+            status: "PLACED" | "ACCEPTED" | "PREPARING" | "READY" | "SERVED" | "CANCELLED";
+            /** @description Shown to the guest when cancelling */
+            reason?: string;
+        };
+        SettleBillDto: {
+            /** @enum {string} */
+            paymentMethod: "CASH" | "CARD" | "UPI" | "OTHER";
+        };
+        AnswerQuestionDto: {
+            answer: string;
+        };
+        CartLineDto: {
+            menuItemId: string;
+            /** @example 2 */
+            quantity: number;
+            /** @example Less sugar */
+            note?: string;
+        };
+        PlaceOrderDto: {
+            items: components["schemas"]["CartLineDto"][];
+            /** @example Please bring everything together */
+            note?: string;
+        };
+        AskQuestionDto: {
+            /** @example Is the paneer tikka very spicy? */
+            question: string;
+            /** @description The dish the question is about */
+            menuItemId?: string;
+            /** @description Send to a person instead of the assistant */
+            wantsStaff?: boolean;
         };
         JoinBusinessDto: {
             /**
@@ -2742,6 +4005,8 @@ export interface components {
             style: components["schemas"]["CardStyleDto"];
             /** @description Most recent stamps, newest first */
             recentStamps: components["schemas"]["StampDto"][];
+            /** @description False when the business plan removes the "Powered by Stamposa" badge */
+            showPoweredBy: boolean;
         };
         CardQrDto: {
             /** @description PNG data URL encoding the customer code */
@@ -2816,6 +4081,29 @@ export interface components {
             activity: components["schemas"]["DashboardActivityItemDto"][];
             checklist: components["schemas"]["DashboardChecklistDto"];
         };
+        CreateHandoffDto: {
+            /**
+             * @description In-app path the phone will land on. Must start with a single "/".
+             * @example /merchant/settings#menu-pdf
+             */
+            goto?: string;
+        };
+        CreateHandoffResponseDto: {
+            /** @description One-time hex token — do not log or forward. */
+            token: string;
+            /** @description Fully-formed URL the QR encodes. */
+            url: string;
+            /** @description Pre-rendered inline SVG QR code. */
+            qrSvg: string;
+            /** @example 2026-09-21T12:05:00.000Z */
+            expiresAt: string;
+            /** @example 300 */
+            expiresInSec: number;
+        };
+        ConsumeHandoffDto: {
+            /** @description The 32-byte hex token from the QR code. */
+            token: string;
+        };
         PublicCampaignDto: {
             /** @example Coffee Lovers Card */
             name: string;
@@ -2842,6 +4130,34 @@ export interface components {
             consentText: string;
             /** @description False when no campaign is live (join disabled) */
             acceptingJoins: boolean;
+            /** @description False when the plan removes the "Powered by Stamposa" badge */
+            showPoweredBy: boolean;
+        };
+        PublicBusinessInfoDto: {
+            menuUrl: string | null;
+            aboutText: string | null;
+            address: string | null;
+            phone: string | null;
+            websiteUrl: string | null;
+            hoursText: string | null;
+            contactEmail: string | null;
+            googleMapsUrl: string | null;
+            instagramUrl: string | null;
+            facebookUrl: string | null;
+            youtubeUrl: string | null;
+            xUrl: string | null;
+            linkedinUrl: string | null;
+            tiktokUrl: string | null;
+            whatsappUrl: string | null;
+            /** @example Brew & Bean Coffee */
+            businessName: string;
+            /** @example brew-and-bean */
+            slug: string;
+            /** @example #4F46E5 */
+            brandColor: string | null;
+            logoUrl: string | null;
+            /** @description False when the plan removes the "Powered by Stamposa" badge */
+            showPoweredBy: boolean;
         };
         HealthDto: {
             /** @example ok */
@@ -2969,6 +4285,138 @@ export interface operations {
             };
         };
     };
+    AuthController_requestPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtpRequestedDto"];
+                };
+            };
+        };
+    };
+    AuthController_resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSessionDto"];
+                };
+            };
+        };
+    };
+    AuthController_changeMerchantPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_updateMerchantName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMerchantNameDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_requestMerchantEmailChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeEmailRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtpRequestedDto"];
+                };
+            };
+        };
+    };
+    AuthController_confirmMerchantEmailChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeEmailConfirmDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuthController_loginStaff: {
         parameters: {
             query?: never;
@@ -2979,6 +4427,73 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["EmailLoginDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSessionDto"];
+                };
+            };
+        };
+    };
+    AuthController_changeStaffPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_requestStaffPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtpRequestedDto"];
+                };
+            };
+        };
+    };
+    AuthController_resetStaffPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordDto"];
             };
         };
         responses: {
@@ -3711,6 +5226,93 @@ export interface operations {
             };
         };
     };
+    BusinessesController_getInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessInfoDto"];
+                };
+            };
+        };
+    };
+    BusinessesController_updateInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBusinessInfoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessInfoDto"];
+                };
+            };
+        };
+    };
+    BusinessesController_uploadMenuImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @description Up to 20 JPEG/PNG/WebP photos, 10 MB each, 40 MB total. */
+                    images: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessInfoDto"];
+                };
+            };
+        };
+    };
+    BusinessesController_removeMenuPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessInfoDto"];
+                };
+            };
+        };
+    };
     BusinessesController_uploadLogo: {
         parameters: {
             query?: never;
@@ -3858,6 +5460,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanDto"][];
+                };
+            };
+        };
+    };
+    PublicRedeemController_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RedeemRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RedeemPreviewDto"];
                 };
             };
         };
@@ -4028,6 +5653,199 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PromoCodeDto"];
+                };
+            };
+        };
+    };
+    PromoAdminController_listBatches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromoBatchDto"][];
+                };
+            };
+        };
+    };
+    PromoAdminController_createBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePromoBatchDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatePromoBatchResponseDto"];
+                };
+            };
+        };
+    };
+    PromoAdminController_batchCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromoBatchCodesDto"];
+                };
+            };
+        };
+    };
+    PromoAdminController_setBatchActive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPromoActiveDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromoBatchDto"];
+                };
+            };
+        };
+    };
+    LifetimeCodeAdminController_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LifetimeCodeSummaryDto"];
+                };
+            };
+        };
+    };
+    LifetimeCodeAdminController_batches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LifetimeBatchDto"][];
+                };
+            };
+        };
+    };
+    LifetimeCodeAdminController_batchCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LifetimeBatchCodeDto"][];
+                };
+            };
+        };
+    };
+    LifetimeCodeAdminController_generate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateLifetimeCodesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerateLifetimeCodesResponseDto"];
+                };
+            };
+        };
+    };
+    LifetimeCodeAdminController_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeLifetimeCodesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokeLifetimeCodeResultDto"][];
                 };
             };
         };
@@ -4361,7 +6179,7 @@ export interface operations {
                 page?: number;
                 limit?: number;
                 /** @description Filter by voucher status */
-                status?: "PENDING" | "REDEEMED" | "VOID";
+                status?: "PENDING" | "REDEEMED" | "VOID" | "EXPIRED";
                 /** @description Customer name, phone digits, customer code or voucher code */
                 search?: string;
             };
@@ -5030,6 +6848,730 @@ export interface operations {
             };
         };
     };
+    PublicLeadsController_subscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscribeLeadDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicLeadsController_unsubscribeGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicLeadsController_unsubscribePost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnsubscribeReasonDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description true = currently subscribed only, false = unsubscribed only. */
+                subscribed?: boolean;
+                /** @description Match a single tag exactly. */
+                tag?: string;
+                /** @description Case-insensitive substring across email and name. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_exportCsv: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description true = currently subscribed only, false = unsubscribed only. */
+                subscribed?: boolean;
+                /** @description Match a single tag exactly. */
+                tag?: string;
+                /** @description Case-insensitive substring across email and name. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_adminUnsubscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_testBroadcast: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BroadcastTestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_broadcast: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BroadcastDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_updateSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOrderingSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_menu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_createCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_deleteCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_updateCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCategoryDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_createItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MenuItemDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_deleteItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_updateItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMenuItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_tables: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_createTable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TableDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_deleteTable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_updateTable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTableDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_rotateTable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_tableQr: {
+        parameters: {
+            query: {
+                size: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MerchantOrderingController_tableQrPng: {
+        parameters: {
+            query: {
+                size: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrderingBoardController_board: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrderingBoardController_updateStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOrderStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrderingBoardController_settle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettleBillDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrderingBoardController_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerQuestionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicOrderingController_table: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicOrderingController_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicOrderingController_placeOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceOrderDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicOrderingController_requestBill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicOrderingController_ask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskQuestionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicOrderingController_escalate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CustomerPortalController_join: {
         parameters: {
             query?: never;
@@ -5133,6 +7675,52 @@ export interface operations {
             };
         };
     };
+    HandoffController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHandoffDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateHandoffResponseDto"];
+                };
+            };
+        };
+    };
+    HandoffController_consume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsumeHandoffDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSessionDto"];
+                };
+            };
+        };
+    };
     PublicController_business: {
         parameters: {
             query?: never;
@@ -5150,6 +7738,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicBusinessDto"];
+                };
+            };
+        };
+    };
+    PublicController_businessInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicBusinessInfoDto"];
                 };
             };
         };

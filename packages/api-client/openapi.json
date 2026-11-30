@@ -129,6 +129,197 @@
         ]
       }
     },
+    "/v1/auth/merchant/forgot-password": {
+      "post": {
+        "operationId": "AuthController_requestPasswordReset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpRequestedDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Email a password-reset link (silent for unknown emails)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/v1/auth/merchant/reset-password": {
+      "post": {
+        "operationId": "AuthController_resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Consume the reset link token, set a new password, and sign the merchant in",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/v1/auth/merchant/change-password": {
+      "post": {
+        "operationId": "AuthController_changeMerchantPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the merchant’s own password (requires current password)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/v1/auth/merchant/update-name": {
+      "post": {
+        "operationId": "AuthController_updateMerchantName",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMerchantNameDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update the merchant owner’s display name",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/v1/auth/merchant/change-email/request": {
+      "post": {
+        "operationId": "AuthController_requestMerchantEmailChange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeEmailRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpRequestedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a login-email change: verify password, email a code to the new address",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/v1/auth/merchant/change-email/confirm": {
+      "post": {
+        "operationId": "AuthController_confirmMerchantEmailChange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeEmailConfirmDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirm the code sent to the new address and update the login email",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/v1/auth/staff/login": {
       "post": {
         "operationId": "AuthController_loginStaff",
@@ -156,6 +347,100 @@
           }
         },
         "summary": "Log a staff member in with email + password",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/v1/auth/staff/change-password": {
+      "post": {
+        "operationId": "AuthController_changeStaffPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the staff member’s own password (requires current password)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/v1/auth/staff/forgot-password": {
+      "post": {
+        "operationId": "AuthController_requestStaffPasswordReset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpRequestedDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Email a staff password-reset link (silent for unknown / inactive emails)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/v1/auth/staff/reset-password": {
+      "post": {
+        "operationId": "AuthController_resetStaffPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Consume the staff reset token, set a new password, and sign the staff in",
         "tags": [
           "Auth"
         ]
@@ -1301,6 +1586,143 @@
         ]
       }
     },
+    "/v1/merchant/business/info": {
+      "get": {
+        "operationId": "BusinessesController_getInfo",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessInfoDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the public /b/<slug> info-page fields",
+        "tags": [
+          "Merchant · Business"
+        ]
+      },
+      "patch": {
+        "operationId": "BusinessesController_updateInfo",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBusinessInfoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessInfoDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update the public /b/<slug> info-page fields",
+        "tags": [
+          "Merchant · Business"
+        ]
+      }
+    },
+    "/v1/merchant/business/menu-pdf": {
+      "post": {
+        "operationId": "BusinessesController_uploadMenuImages",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "description": "Up to 20 JPEG/PNG/WebP photos, 10 MB each, 40 MB total."
+                  }
+                },
+                "required": [
+                  "images"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessInfoDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Build a menu PDF from uploaded photos and set it as this business’s menuUrl.",
+        "tags": [
+          "Merchant · Business"
+        ]
+      },
+      "delete": {
+        "operationId": "BusinessesController_removeMenuPdf",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessInfoDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove the uploaded menu PDF and clear menuUrl.",
+        "tags": [
+          "Merchant · Business"
+        ]
+      }
+    },
     "/v1/merchant/business/logo": {
       "post": {
         "operationId": "BusinessesController_uploadLogo",
@@ -1537,6 +1959,38 @@
         ]
       }
     },
+    "/v1/public/redeem/check": {
+      "post": {
+        "operationId": "PublicRedeemController_check",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedeemPreviewDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check a promo or lifetime-deal code without claiming it",
+        "tags": [
+          "Public"
+        ]
+      }
+    },
     "/v1/merchant/subscription": {
       "get": {
         "operationId": "MerchantSubscriptionController_state",
@@ -1652,7 +2106,7 @@
             "bearer": []
           }
         ],
-        "summary": "Redeem a promo code for a free plan period",
+        "summary": "Redeem a promo code (timed free plan) or a lifetime code (AppSumo, stackable)",
         "tags": [
           "Merchant · Billing"
         ]
@@ -1804,6 +2258,326 @@
           }
         ],
         "summary": "Enable or disable a promo code",
+        "tags": [
+          "Admin · Billing"
+        ]
+      }
+    },
+    "/v1/admin/promo-codes/batches": {
+      "get": {
+        "operationId": "PromoAdminController_listBatches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PromoBatchDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List promo code batches with redemption counts",
+        "tags": [
+          "Admin · Billing"
+        ]
+      },
+      "post": {
+        "operationId": "PromoAdminController_createBatch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePromoBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePromoBatchResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate a batch of unique one-use promo codes",
+        "tags": [
+          "Admin · Billing"
+        ]
+      }
+    },
+    "/v1/admin/promo-codes/batches/{id}/codes": {
+      "get": {
+        "operationId": "PromoAdminController_batchCodes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromoBatchCodesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Every code in a batch with who redeemed it (CSV export)",
+        "tags": [
+          "Admin · Billing"
+        ]
+      }
+    },
+    "/v1/admin/promo-codes/batches/{id}": {
+      "patch": {
+        "operationId": "PromoAdminController_setBatchActive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPromoActiveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromoBatchDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enable or disable every code in a batch",
+        "tags": [
+          "Admin · Billing"
+        ]
+      }
+    },
+    "/v1/admin/lifetime-codes/summary": {
+      "get": {
+        "operationId": "LifetimeCodeAdminController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifetimeCodeSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Counts of lifetime codes: total, redeemed, revoked, available",
+        "tags": [
+          "Admin · Billing"
+        ]
+      }
+    },
+    "/v1/admin/lifetime-codes/batches": {
+      "get": {
+        "operationId": "LifetimeCodeAdminController_batches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LifetimeBatchDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generated lifetime-code batches with redemption counts",
+        "tags": [
+          "Admin · Billing"
+        ]
+      }
+    },
+    "/v1/admin/lifetime-codes/batches/{batch}/codes": {
+      "get": {
+        "operationId": "LifetimeCodeAdminController_batchCodes",
+        "parameters": [
+          {
+            "name": "batch",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LifetimeBatchCodeDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Every code in a batch with its state, for the AppSumo CSV",
+        "tags": [
+          "Admin · Billing"
+        ]
+      }
+    },
+    "/v1/admin/lifetime-codes/generate": {
+      "post": {
+        "operationId": "LifetimeCodeAdminController_generate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateLifetimeCodesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateLifetimeCodesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mint a batch of single-use lifetime codes for the AppSumo CSV",
+        "tags": [
+          "Admin · Billing"
+        ]
+      }
+    },
+    "/v1/admin/lifetime-codes/revoke": {
+      "post": {
+        "operationId": "LifetimeCodeAdminController_revoke",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeLifetimeCodesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RevokeLifetimeCodeResultDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke refunded codes and recompute each holder's plan",
         "tags": [
           "Admin · Billing"
         ]
@@ -2449,7 +3223,8 @@
               "enum": [
                 "PENDING",
                 "REDEEMED",
-                "VOID"
+                "VOID",
+                "EXPIRED"
               ]
             }
           },
@@ -3644,6 +4419,1122 @@
         ]
       }
     },
+    "/v1/public/leads/subscribe": {
+      "post": {
+        "operationId": "PublicLeadsController_subscribe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscribeLeadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Opt in for Stamposa product updates",
+        "tags": [
+          "Public · Leads"
+        ]
+      }
+    },
+    "/v1/public/leads/unsubscribe/{token}": {
+      "get": {
+        "operationId": "PublicLeadsController_unsubscribeGet",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One-click unsubscribe page (idempotent)",
+        "tags": [
+          "Public · Leads"
+        ]
+      },
+      "post": {
+        "operationId": "PublicLeadsController_unsubscribePost",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribeReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Record a reason for the unsubscribe",
+        "tags": [
+          "Public · Leads"
+        ]
+      }
+    },
+    "/v1/admin/leads": {
+      "get": {
+        "operationId": "AdminLeadsController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "subscribed",
+            "required": false,
+            "in": "query",
+            "description": "true = currently subscribed only, false = unsubscribed only.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "description": "Match a single tag exactly.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Case-insensitive substring across email and name.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Paginated marketing leads with filters",
+        "tags": [
+          "Admin · Leads"
+        ]
+      }
+    },
+    "/v1/admin/leads/summary": {
+      "get": {
+        "operationId": "AdminLeadsController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Subscriber count and last-90-days trend",
+        "tags": [
+          "Admin · Leads"
+        ]
+      }
+    },
+    "/v1/admin/leads/export.csv": {
+      "get": {
+        "operationId": "AdminLeadsController_exportCsv",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "subscribed",
+            "required": false,
+            "in": "query",
+            "description": "true = currently subscribed only, false = unsubscribed only.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "description": "Match a single tag exactly.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Case-insensitive substring across email and name.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "CSV export of the filtered lead set",
+        "tags": [
+          "Admin · Leads"
+        ]
+      }
+    },
+    "/v1/admin/leads/{id}/subscribe": {
+      "delete": {
+        "operationId": "AdminLeadsController_adminUnsubscribe",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin cleanup — force-unsubscribe a lead",
+        "tags": [
+          "Admin · Leads"
+        ]
+      }
+    },
+    "/v1/admin/leads/broadcast/test": {
+      "post": {
+        "operationId": "AdminLeadsController_testBroadcast",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BroadcastTestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a preview broadcast to the current admin",
+        "tags": [
+          "Admin · Leads"
+        ]
+      }
+    },
+    "/v1/admin/leads/broadcast": {
+      "post": {
+        "operationId": "AdminLeadsController_broadcast",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BroadcastDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a broadcast to every subscribed lead",
+        "tags": [
+          "Admin · Leads"
+        ]
+      }
+    },
+    "/v1/merchant/ordering": {
+      "get": {
+        "operationId": "MerchantOrderingController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ordering settings, menu and tables",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      }
+    },
+    "/v1/merchant/ordering/settings": {
+      "patch": {
+        "operationId": "MerchantOrderingController_updateSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderingSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Switch ordering on/off, set currency and tax",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      }
+    },
+    "/v1/merchant/ordering/menu": {
+      "get": {
+        "operationId": "MerchantOrderingController_menu",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Full menu, including sold-out dishes",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      }
+    },
+    "/v1/merchant/ordering/categories": {
+      "post": {
+        "operationId": "MerchantOrderingController_createCategory",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a menu section",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      }
+    },
+    "/v1/merchant/ordering/categories/{id}": {
+      "patch": {
+        "operationId": "MerchantOrderingController_updateCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename or reorder a menu section",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      },
+      "delete": {
+        "operationId": "MerchantOrderingController_deleteCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a section (its dishes become uncategorised)",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      }
+    },
+    "/v1/merchant/ordering/items": {
+      "post": {
+        "operationId": "MerchantOrderingController_createItem",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a dish",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      }
+    },
+    "/v1/merchant/ordering/items/{id}": {
+      "patch": {
+        "operationId": "MerchantOrderingController_updateItem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMenuItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit a dish, mark it sold out or a chef’s pick",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      },
+      "delete": {
+        "operationId": "MerchantOrderingController_deleteItem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a dish (past bills keep it)",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      }
+    },
+    "/v1/merchant/ordering/tables": {
+      "get": {
+        "operationId": "MerchantOrderingController_tables",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tables with their order links",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      },
+      "post": {
+        "operationId": "MerchantOrderingController_createTable",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a table",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      }
+    },
+    "/v1/merchant/ordering/tables/{id}": {
+      "patch": {
+        "operationId": "MerchantOrderingController_updateTable",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTableDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a table or switch it off",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      },
+      "delete": {
+        "operationId": "MerchantOrderingController_deleteTable",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a table that has never been billed",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      }
+    },
+    "/v1/merchant/ordering/tables/{id}/rotate": {
+      "post": {
+        "operationId": "MerchantOrderingController_rotateTable",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Issue a new QR link (the old printed QR stops working)",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      }
+    },
+    "/v1/merchant/ordering/tables/{id}/qr": {
+      "get": {
+        "operationId": "MerchantOrderingController_tableQr",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Table QR code (data URL) for on-screen preview",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      }
+    },
+    "/v1/merchant/ordering/tables/{id}/qr.png": {
+      "get": {
+        "operationId": "MerchantOrderingController_tableQrPng",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Printable table QR code PNG",
+        "tags": [
+          "Table ordering (owner)"
+        ]
+      }
+    },
+    "/v1/ordering/board": {
+      "get": {
+        "operationId": "OrderingBoardController_board",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Active orders, open bills and questions waiting for staff",
+        "tags": [
+          "Table ordering (counter)"
+        ]
+      }
+    },
+    "/v1/ordering/orders/{id}/status": {
+      "post": {
+        "operationId": "OrderingBoardController_updateStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept, prepare, mark ready, serve or cancel an order",
+        "tags": [
+          "Table ordering (counter)"
+        ]
+      }
+    },
+    "/v1/ordering/bills/{id}/settle": {
+      "post": {
+        "operationId": "OrderingBoardController_settle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleBillDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark a table bill paid and free the table",
+        "tags": [
+          "Table ordering (counter)"
+        ]
+      }
+    },
+    "/v1/ordering/questions/{id}/answer": {
+      "post": {
+        "operationId": "OrderingBoardController_answer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerQuestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reply to a guest's question",
+        "tags": [
+          "Table ordering (counter)"
+        ]
+      }
+    },
+    "/v1/public/tables/{token}": {
+      "get": {
+        "operationId": "PublicOrderingController_table",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Business, table and menu for the guest ordering page",
+        "tags": [
+          "Table ordering (guest)"
+        ]
+      }
+    },
+    "/v1/public/tables/{token}/status": {
+      "get": {
+        "operationId": "PublicOrderingController_status",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The table's running bill, order progress and answers (polled)",
+        "tags": [
+          "Table ordering (guest)"
+        ]
+      }
+    },
+    "/v1/public/tables/{token}/orders": {
+      "post": {
+        "operationId": "PublicOrderingController_placeOrder",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Send an order to the counter",
+        "tags": [
+          "Table ordering (guest)"
+        ]
+      }
+    },
+    "/v1/public/tables/{token}/bill-request": {
+      "post": {
+        "operationId": "PublicOrderingController_requestBill",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Ask staff to bring the bill",
+        "tags": [
+          "Table ordering (guest)"
+        ]
+      }
+    },
+    "/v1/public/tables/{token}/questions": {
+      "post": {
+        "operationId": "PublicOrderingController_ask",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskQuestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Ask about a dish — the assistant or staff answers",
+        "tags": [
+          "Table ordering (guest)"
+        ]
+      }
+    },
+    "/v1/public/tables/{token}/questions/{id}/escalate": {
+      "post": {
+        "operationId": "PublicOrderingController_escalate",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Hand an assistant-answered question to staff",
+        "tags": [
+          "Table ordering (guest)"
+        ]
+      }
+    },
     "/v1/customer/memberships": {
       "post": {
         "operationId": "CustomerPortalController_join",
@@ -3810,6 +5701,75 @@
         ]
       }
     },
+    "/v1/merchant/handoff": {
+      "post": {
+        "operationId": "HandoffController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHandoffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateHandoffResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate a one-time cross-device sign-in QR (5-min TTL, single-use).",
+        "tags": [
+          "Merchant · Handoff"
+        ]
+      }
+    },
+    "/v1/merchant/handoff/consume": {
+      "post": {
+        "operationId": "HandoffController_consume",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsumeHandoffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Consume a handoff token and mint a fresh merchant session (public).",
+        "tags": [
+          "Merchant · Handoff"
+        ]
+      }
+    },
     "/v1/public/businesses/{slug}": {
       "get": {
         "operationId": "PublicController_business",
@@ -3836,6 +5796,37 @@
           }
         },
         "summary": "Business info shown on the customer join page",
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/v1/public/businesses/{slug}/info": {
+      "get": {
+        "operationId": "PublicController_businessInfo",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBusinessInfoDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public info shown on the /b/<slug> menu & info page",
         "tags": [
           "Public"
         ]
@@ -4043,6 +6034,10 @@
             "nullable": true,
             "example": "https://g.page/r/CaBcDeFgHiJkL/review"
           },
+          "orderingEnabled": {
+            "type": "boolean",
+            "description": "Guests can order from table QR codes"
+          },
           "joinUrl": {
             "type": "string",
             "example": "http://localhost:3000/join/brew-and-bean",
@@ -4113,6 +6108,7 @@
           "address",
           "phone",
           "googleReviewUrl",
+          "orderingEnabled",
           "joinUrl",
           "brandColor",
           "stampIcon",
@@ -4203,6 +6199,99 @@
         "required": [
           "email",
           "password"
+        ]
+      },
+      "ForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "owner@brewbean.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Opaque token from the emailed reset link."
+          },
+          "newPassword": {
+            "type": "string",
+            "example": "newpassword123",
+            "minLength": 8
+          }
+        },
+        "required": [
+          "token",
+          "newPassword"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "description": "Current password for verification"
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "New password (min 8 chars)"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "UpdateMerchantNameDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Asha Patel"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ChangeEmailRequestDto": {
+        "type": "object",
+        "properties": {
+          "newEmail": {
+            "type": "string",
+            "example": "new-owner@brewbean.com"
+          },
+          "currentPassword": {
+            "type": "string",
+            "description": "Current password (for re-authentication)"
+          }
+        },
+        "required": [
+          "newEmail",
+          "currentPassword"
+        ]
+      },
+      "ChangeEmailConfirmDto": {
+        "type": "object",
+        "properties": {
+          "newEmail": {
+            "type": "string",
+            "example": "new-owner@brewbean.com"
+          },
+          "code": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "newEmail",
+          "code"
         ]
       },
       "RequestOtpDto": {
@@ -4773,6 +6862,154 @@
           }
         }
       },
+      "BusinessInfoDto": {
+        "type": "object",
+        "properties": {
+          "menuUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "aboutText": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "websiteUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "hoursText": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "googleMapsUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "instagramUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "facebookUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "youtubeUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "xUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "linkedinUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "tiktokUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "whatsappUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "menuUrl",
+          "aboutText",
+          "address",
+          "phone",
+          "websiteUrl",
+          "hoursText",
+          "contactEmail",
+          "googleMapsUrl",
+          "instagramUrl",
+          "facebookUrl",
+          "youtubeUrl",
+          "xUrl",
+          "linkedinUrl",
+          "tiktokUrl",
+          "whatsappUrl"
+        ]
+      },
+      "UpdateBusinessInfoDto": {
+        "type": "object",
+        "properties": {
+          "menuUrl": {
+            "type": "object",
+            "example": "https://www.zomato.com/bengaluru/waffle-cafe/menu",
+            "description": "Where \"View menu\" sends customers. Any public URL works."
+          },
+          "aboutText": {
+            "type": "object",
+            "description": "Short about description shown on the page."
+          },
+          "address": {
+            "type": "object",
+            "example": "12 MG Road, Indiranagar, Bengaluru 560038"
+          },
+          "phone": {
+            "type": "object",
+            "example": "+91 80 4123 4567"
+          },
+          "websiteUrl": {
+            "type": "object",
+            "example": "https://www.wafflecafe.in"
+          },
+          "hoursText": {
+            "type": "object",
+            "example": "Mon–Sat · 10am–10pm"
+          },
+          "contactEmail": {
+            "type": "object",
+            "example": "hello@wafflecafe.in"
+          },
+          "googleMapsUrl": {
+            "type": "object",
+            "example": "https://maps.app.goo.gl/AbC123"
+          },
+          "instagramUrl": {
+            "type": "object",
+            "example": "https://instagram.com/wafflecafe"
+          },
+          "facebookUrl": {
+            "type": "object",
+            "example": "https://facebook.com/wafflecafe"
+          },
+          "youtubeUrl": {
+            "type": "object",
+            "example": "https://youtube.com/@wafflecafe"
+          },
+          "xUrl": {
+            "type": "object",
+            "example": "https://x.com/wafflecafe"
+          },
+          "linkedinUrl": {
+            "type": "object",
+            "example": "https://linkedin.com/company/wafflecafe"
+          },
+          "tiktokUrl": {
+            "type": "object",
+            "example": "https://tiktok.com/@wafflecafe"
+          },
+          "whatsappUrl": {
+            "type": "object",
+            "example": "https://wa.me/919876543210"
+          }
+        }
+      },
       "QrResponseDto": {
         "type": "object",
         "properties": {
@@ -4795,6 +7032,10 @@
         "properties": {
           "staffDevices": {
             "type": "number"
+          },
+          "maxManagers": {
+            "type": "number",
+            "nullable": true
           },
           "liveCampaigns": {
             "type": "number",
@@ -4824,6 +7065,7 @@
         },
         "required": [
           "staffDevices",
+          "maxManagers",
           "liveCampaigns",
           "customers",
           "broadcastsPerMonth",
@@ -4893,6 +7135,57 @@
           "recommended"
         ]
       },
+      "RedeemRequestDto": {
+        "type": "object",
+        "properties": {
+          "redemptionId": {
+            "type": "string",
+            "description": "Redemption id from a card/search payload"
+          },
+          "code": {
+            "type": "string",
+            "example": "RX7K-9QZ2",
+            "description": "Voucher code as shown on the customer card"
+          }
+        }
+      },
+      "RedeemPreviewDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "LIFETIME_DEAL",
+              "PROMO"
+            ],
+            "description": "Lifetime-deal (AppSumo) code or a promo code"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "STARTER",
+              "GROWTH",
+              "PRO"
+            ],
+            "description": "Plan granted (for a first lifetime-deal code)"
+          },
+          "freeMonths": {
+            "type": "number",
+            "nullable": true,
+            "description": "Free months; null = lifetime"
+          },
+          "stackable": {
+            "type": "boolean",
+            "description": "More codes of this kind raise the plan"
+          }
+        },
+        "required": [
+          "kind",
+          "tier",
+          "freeMonths",
+          "stackable"
+        ]
+      },
       "SubscriptionStateDto": {
         "type": "object",
         "properties": {
@@ -4934,7 +7227,8 @@
             "type": "string",
             "enum": [
               "MONTHLY",
-              "YEARLY"
+              "YEARLY",
+              "LIFETIME"
             ]
           },
           "trialEndsAt": {
@@ -5009,20 +7303,6 @@
           "checkoutUrl"
         ]
       },
-      "RedeemRequestDto": {
-        "type": "object",
-        "properties": {
-          "redemptionId": {
-            "type": "string",
-            "description": "Redemption id from a card/search payload"
-          },
-          "code": {
-            "type": "string",
-            "example": "RX7K-9QZ2",
-            "description": "Voucher code as shown on the customer card"
-          }
-        }
-      },
       "PromoCodeDto": {
         "type": "object",
         "properties": {
@@ -5042,7 +7322,9 @@
             ]
           },
           "freeMonths": {
-            "type": "number"
+            "type": "number",
+            "nullable": true,
+            "description": "null = lifetime"
           },
           "maxRedemptions": {
             "type": "number"
@@ -5095,7 +7377,8 @@
           "freeMonths": {
             "type": "number",
             "example": 6,
-            "description": "Length of the free grant in months"
+            "nullable": true,
+            "description": "Length of the free grant in months (1–120); null = lifetime, never expires"
           },
           "maxRedemptions": {
             "type": "number",
@@ -5125,6 +7408,338 @@
           "active"
         ]
       },
+      "PromoBatchDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "FREE",
+              "STARTER",
+              "GROWTH",
+              "PRO"
+            ]
+          },
+          "freeMonths": {
+            "type": "number",
+            "nullable": true,
+            "description": "null = lifetime"
+          },
+          "codeCount": {
+            "type": "number"
+          },
+          "redeemedCount": {
+            "type": "number",
+            "description": "Codes already redeemed"
+          },
+          "activeCount": {
+            "type": "number",
+            "description": "Codes currently switched on"
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "prefix",
+          "tier",
+          "freeMonths",
+          "codeCount",
+          "redeemedCount",
+          "activeCount",
+          "expiresAt",
+          "createdAt"
+        ]
+      },
+      "CreatePromoBatchDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "Diwali influencers",
+            "description": "Name for this batch"
+          },
+          "prefix": {
+            "type": "string",
+            "example": "DIWALI",
+            "description": "First block of every code (2–12 letters/numbers); derived from the name if blank"
+          },
+          "count": {
+            "type": "number",
+            "example": 50,
+            "description": "How many unique codes to create (each works once)"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "STARTER",
+              "GROWTH",
+              "PRO"
+            ],
+            "default": "GROWTH"
+          },
+          "freeMonths": {
+            "type": "number",
+            "example": 3,
+            "nullable": true,
+            "description": "Length of the free grant in months (1–120); null = lifetime, never expires"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "Optional ISO date after which the codes stop working"
+          }
+        },
+        "required": [
+          "label",
+          "count",
+          "tier",
+          "freeMonths"
+        ]
+      },
+      "CreatePromoBatchResponseDto": {
+        "type": "object",
+        "properties": {
+          "batch": {
+            "$ref": "#/components/schemas/PromoBatchDto"
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "batch",
+          "codes"
+        ]
+      },
+      "PromoBatchCodeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "redeemedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "businessName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "code",
+          "active",
+          "redeemedAt",
+          "businessName"
+        ]
+      },
+      "PromoBatchCodesDto": {
+        "type": "object",
+        "properties": {
+          "batch": {
+            "$ref": "#/components/schemas/PromoBatchDto"
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PromoBatchCodeDto"
+            }
+          }
+        },
+        "required": [
+          "batch",
+          "codes"
+        ]
+      },
+      "LifetimeCodeSummaryDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "redeemed": {
+            "type": "number"
+          },
+          "revoked": {
+            "type": "number"
+          },
+          "available": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "redeemed",
+          "revoked",
+          "available"
+        ]
+      },
+      "LifetimeBatchDto": {
+        "type": "object",
+        "properties": {
+          "batch": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "redeemed": {
+            "type": "number"
+          },
+          "revoked": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "batch",
+          "total",
+          "redeemed",
+          "revoked",
+          "createdAt"
+        ]
+      },
+      "LifetimeBatchCodeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "redeemedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "revokedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "businessName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "code",
+          "redeemedAt",
+          "revokedAt",
+          "businessName"
+        ]
+      },
+      "GenerateLifetimeCodesDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "example": 1000,
+            "description": "How many codes to mint (AppSumo needs 1,000–10,000)"
+          },
+          "batch": {
+            "type": "string",
+            "example": "appsumo-2026-11",
+            "description": "Label for this batch"
+          }
+        },
+        "required": [
+          "count"
+        ]
+      },
+      "GenerateLifetimeCodesResponseDto": {
+        "type": "object",
+        "properties": {
+          "batch": {
+            "type": "string"
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "batch",
+          "codes"
+        ]
+      },
+      "RevokeLifetimeCodesDto": {
+        "type": "object",
+        "properties": {
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "codes"
+        ]
+      },
+      "RevokeLifetimeCodeResultDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "revoked",
+              "already_revoked",
+              "not_found"
+            ]
+          },
+          "businessId": {
+            "type": "string",
+            "nullable": true
+          },
+          "newTier": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "FREE",
+              "STARTER",
+              "GROWTH",
+              "PRO"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "status",
+          "businessId",
+          "newTier"
+        ]
+      },
       "CreateCampaignDto": {
         "type": "object",
         "properties": {
@@ -5151,6 +7766,20 @@
             "type": "number",
             "example": 1,
             "description": "Max stamps one customer can earn per day. Omit for unlimited."
+          },
+          "stampCooldownMinutes": {
+            "type": "number",
+            "example": 15,
+            "minimum": 1,
+            "maximum": 1440,
+            "description": "Minimum minutes between two stamps for the same customer (bug #10). Required at campaign creation — no default. Range: 1 min … 24 h."
+          },
+          "rewardExpiryDays": {
+            "type": "object",
+            "example": 30,
+            "minimum": 1,
+            "maximum": 365,
+            "description": "Days a reward voucher stays valid before it EXPIREs. Omit or send null for never-expires."
           },
           "terms": {
             "type": "string",
@@ -5179,7 +7808,8 @@
         "required": [
           "name",
           "stampsRequired",
-          "reward"
+          "reward",
+          "stampCooldownMinutes"
         ]
       },
       "CampaignDto": {
@@ -5216,6 +7846,18 @@
             "type": "number",
             "nullable": true,
             "example": 1
+          },
+          "stampCooldownMinutes": {
+            "type": "number",
+            "nullable": true,
+            "example": 15,
+            "description": "Minimum minutes between stamps for the same customer. Null on legacy campaigns created before this field existed."
+          },
+          "rewardExpiryDays": {
+            "type": "number",
+            "nullable": true,
+            "example": 30,
+            "description": "Days a reward voucher stays valid. Null = never expires."
           },
           "terms": {
             "type": "string",
@@ -5264,6 +7906,8 @@
           "reward",
           "status",
           "dailyStampCap",
+          "stampCooldownMinutes",
+          "rewardExpiryDays",
           "terms",
           "cardColor",
           "stampIcon",
@@ -5300,6 +7944,20 @@
             "type": "number",
             "example": 1,
             "description": "Max stamps one customer can earn per day. Omit for unlimited."
+          },
+          "stampCooldownMinutes": {
+            "type": "number",
+            "example": 15,
+            "minimum": 1,
+            "maximum": 1440,
+            "description": "Minimum minutes between two stamps for the same customer (bug #10). Required at campaign creation — no default. Range: 1 min … 24 h."
+          },
+          "rewardExpiryDays": {
+            "type": "object",
+            "example": 30,
+            "minimum": 1,
+            "maximum": 365,
+            "description": "Days a reward voucher stays valid before it EXPIREs. Omit or send null for never-expires."
           },
           "terms": {
             "type": "string",
@@ -5414,6 +8072,12 @@
           "earnedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When this voucher expires. Null = never."
           }
         },
         "required": [
@@ -5421,7 +8085,8 @@
           "code",
           "formattedCode",
           "rewardText",
-          "earnedAt"
+          "earnedAt",
+          "expiresAt"
         ]
       },
       "MembershipListItemDto": {
@@ -5818,12 +8483,19 @@
             "type": "string",
             "format": "date-time"
           },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When this voucher expires. Null = never."
+          },
           "status": {
             "type": "string",
             "enum": [
               "PENDING",
               "REDEEMED",
-              "VOID"
+              "VOID",
+              "EXPIRED"
             ]
           },
           "redeemedAt": {
@@ -5862,6 +8534,7 @@
           "formattedCode",
           "rewardText",
           "earnedAt",
+          "expiresAt",
           "status",
           "redeemedAt",
           "redeemedBy",
@@ -6183,23 +8856,6 @@
           "team"
         ]
       },
-      "ChangePasswordDto": {
-        "type": "object",
-        "properties": {
-          "currentPassword": {
-            "type": "string",
-            "description": "Current password for verification"
-          },
-          "newPassword": {
-            "type": "string",
-            "description": "New password (min 8 chars)"
-          }
-        },
-        "required": [
-          "currentPassword",
-          "newPassword"
-        ]
-      },
       "EnrollDto": {
         "type": "object",
         "properties": {
@@ -6307,6 +8963,10 @@
             "type": "number",
             "description": "Google cards among them"
           },
+          "rewardHolders": {
+            "type": "number",
+            "description": "Reachable members with a currently-valid PENDING reward voucher (the REWARD_HOLDERS audience size)."
+          },
           "sentThisMonth": {
             "type": "number",
             "description": "Broadcasts already sent this calendar month"
@@ -6321,6 +8981,7 @@
           "passHolders",
           "appleDevices",
           "googleCards",
+          "rewardHolders",
           "sentThisMonth",
           "monthlyLimit"
         ]
@@ -6328,56 +8989,25 @@
       "BroadcastDto": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "body": {
-            "type": "string"
-          },
-          "status": {
+          "subject": {
             "type": "string",
-            "enum": [
-              "QUEUED",
-              "SENDING",
-              "SENT",
-              "FAILED"
-            ]
+            "maxLength": 200
           },
-          "recipientCount": {
-            "type": "number",
-            "description": "Wallet passes reachable when the send started"
-          },
-          "appleDevices": {
-            "type": "number",
-            "description": "Apple devices nudged"
-          },
-          "googleNotified": {
-            "type": "boolean",
-            "description": "Whether Google card holders were notified"
-          },
-          "sentAt": {
+          "textBody": {
             "type": "string",
-            "nullable": true,
-            "format": "date-time"
+            "maxLength": 20000
           },
-          "createdAt": {
+          "htmlBody": {
             "type": "string",
-            "format": "date-time"
+            "maxLength": 100000
+          },
+          "tagFilter": {
+            "type": "string"
           }
         },
         "required": [
-          "id",
-          "title",
-          "body",
-          "status",
-          "recipientCount",
-          "appleDevices",
-          "googleNotified",
-          "sentAt",
-          "createdAt"
+          "subject",
+          "textBody"
         ]
       },
       "CreateBroadcastDto": {
@@ -6392,6 +9022,15 @@
             "type": "string",
             "example": "20% off all drinks this Saturday — show your card at the counter.",
             "description": "The message shown on the lock screen"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "ALL_PASS_HOLDERS",
+              "REWARD_HOLDERS"
+            ],
+            "default": "ALL_PASS_HOLDERS",
+            "description": "Who receives the message. REWARD_HOLDERS = only members with an unclaimed reward voucher."
           }
         },
         "required": [
@@ -6443,6 +9082,312 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "SubscribeLeadDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "darshan@example.com"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "example": "website"
+          },
+          "tags": {
+            "example": [
+              "ref:dubai-oct-2026"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "UnsubscribeReasonDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "BroadcastTestDto": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "textBody": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "htmlBody": {
+            "type": "string",
+            "maxLength": 100000
+          }
+        },
+        "required": [
+          "subject",
+          "textBody"
+        ]
+      },
+      "UpdateOrderingSettingsDto": {
+        "type": "object",
+        "properties": {
+          "orderingEnabled": {
+            "type": "boolean",
+            "description": "Guests can order from table QR codes"
+          },
+          "currencyCode": {
+            "type": "string",
+            "example": "INR"
+          },
+          "orderTaxBps": {
+            "type": "number",
+            "example": 500,
+            "description": "Tax in basis points (500 = 5%)"
+          }
+        }
+      },
+      "CategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Hot drinks"
+          },
+          "sortOrder": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "number"
+          }
+        }
+      },
+      "MenuItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Masala chai"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceMinor": {
+            "type": "number",
+            "example": 12000,
+            "description": "Price in minor units (paise)"
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true
+          },
+          "isVeg": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "isAvailable": {
+            "type": "boolean"
+          },
+          "isRecommended": {
+            "type": "boolean",
+            "description": "Chef's pick"
+          },
+          "sortOrder": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "priceMinor"
+        ]
+      },
+      "UpdateMenuItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceMinor": {
+            "type": "number"
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true
+          },
+          "isVeg": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "isAvailable": {
+            "type": "boolean"
+          },
+          "isRecommended": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number"
+          }
+        }
+      },
+      "TableDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "T4"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "UpdateTableDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UpdateOrderStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLACED",
+              "ACCEPTED",
+              "PREPARING",
+              "READY",
+              "SERVED",
+              "CANCELLED"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "Shown to the guest when cancelling"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "SettleBillDto": {
+        "type": "object",
+        "properties": {
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "CARD",
+              "UPI",
+              "OTHER"
+            ]
+          }
+        },
+        "required": [
+          "paymentMethod"
+        ]
+      },
+      "AnswerQuestionDto": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer"
+        ]
+      },
+      "CartLineDto": {
+        "type": "object",
+        "properties": {
+          "menuItemId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 2
+          },
+          "note": {
+            "type": "string",
+            "example": "Less sugar"
+          }
+        },
+        "required": [
+          "menuItemId",
+          "quantity"
+        ]
+      },
+      "PlaceOrderDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartLineDto"
+            }
+          },
+          "note": {
+            "type": "string",
+            "example": "Please bring everything together"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AskQuestionDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "example": "Is the paneer tikka very spicy?"
+          },
+          "menuItemId": {
+            "type": "string",
+            "description": "The dish the question is about"
+          },
+          "wantsStaff": {
+            "type": "boolean",
+            "description": "Send to a person instead of the assistant"
+          }
+        },
+        "required": [
+          "question"
         ]
       },
       "JoinBusinessDto": {
@@ -6705,6 +9650,10 @@
             "items": {
               "$ref": "#/components/schemas/StampDto"
             }
+          },
+          "showPoweredBy": {
+            "type": "boolean",
+            "description": "False when the business plan removes the \"Powered by Stamposa\" badge"
           }
         },
         "required": [
@@ -6721,7 +9670,8 @@
           "business",
           "campaign",
           "style",
-          "recentStamps"
+          "recentStamps",
+          "showPoweredBy"
         ]
       },
       "CardQrDto": {
@@ -6904,6 +9854,60 @@
           "checklist"
         ]
       },
+      "CreateHandoffDto": {
+        "type": "object",
+        "properties": {
+          "goto": {
+            "type": "string",
+            "example": "/merchant/settings#menu-pdf",
+            "description": "In-app path the phone will land on. Must start with a single \"/\"."
+          }
+        }
+      },
+      "CreateHandoffResponseDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "One-time hex token — do not log or forward."
+          },
+          "url": {
+            "type": "string",
+            "description": "Fully-formed URL the QR encodes."
+          },
+          "qrSvg": {
+            "type": "string",
+            "description": "Pre-rendered inline SVG QR code."
+          },
+          "expiresAt": {
+            "type": "string",
+            "example": "2026-09-21T12:05:00.000Z"
+          },
+          "expiresInSec": {
+            "type": "number",
+            "example": 300
+          }
+        },
+        "required": [
+          "token",
+          "url",
+          "qrSvg",
+          "expiresAt",
+          "expiresInSec"
+        ]
+      },
+      "ConsumeHandoffDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The 32-byte hex token from the QR code."
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
       "PublicCampaignDto": {
         "type": "object",
         "properties": {
@@ -6984,6 +9988,10 @@
           "acceptingJoins": {
             "type": "boolean",
             "description": "False when no campaign is live (join disabled)"
+          },
+          "showPoweredBy": {
+            "type": "boolean",
+            "description": "False when the plan removes the \"Powered by Stamposa\" badge"
           }
         },
         "required": [
@@ -6995,7 +10003,116 @@
           "brandColor",
           "style",
           "consentText",
-          "acceptingJoins"
+          "acceptingJoins",
+          "showPoweredBy"
+        ]
+      },
+      "PublicBusinessInfoDto": {
+        "type": "object",
+        "properties": {
+          "menuUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "aboutText": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "websiteUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "hoursText": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "googleMapsUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "instagramUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "facebookUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "youtubeUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "xUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "linkedinUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "tiktokUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "whatsappUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "businessName": {
+            "type": "string",
+            "example": "Brew & Bean Coffee"
+          },
+          "slug": {
+            "type": "string",
+            "example": "brew-and-bean"
+          },
+          "brandColor": {
+            "type": "string",
+            "nullable": true,
+            "example": "#4F46E5"
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "showPoweredBy": {
+            "type": "boolean",
+            "description": "False when the plan removes the \"Powered by Stamposa\" badge"
+          }
+        },
+        "required": [
+          "menuUrl",
+          "aboutText",
+          "address",
+          "phone",
+          "websiteUrl",
+          "hoursText",
+          "contactEmail",
+          "googleMapsUrl",
+          "instagramUrl",
+          "facebookUrl",
+          "youtubeUrl",
+          "xUrl",
+          "linkedinUrl",
+          "tiktokUrl",
+          "whatsappUrl",
+          "businessName",
+          "slug",
+          "brandColor",
+          "logoUrl",
+          "showPoweredBy"
         ]
       },
       "HealthDto": {
