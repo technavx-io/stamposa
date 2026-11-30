@@ -1,6 +1,6 @@
 {
   "name": "@stamposa/ui",
-  "version": "0.15.2",
+  "version": "0.15.3",
   "private": true,
   "description": "Design system and browser utilities shared by the website and the app: theme, buttons, plan grid, host links, monitoring.",
   "sideEffects": [
