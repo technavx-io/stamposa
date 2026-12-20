@@ -304,6 +304,8 @@ export const merchantApi = {
     ),
   addStampAsOwner: (membershipId: string) =>
     merchantClient.post<AddStampResult>(`/merchant/customers/${membershipId}/stamps`),
+  addCustomer: (data: { identifier: string; name?: string; marketingConsent?: boolean }) =>
+    merchantClient.post<EnrollResult>('/merchant/customers', data),
 
   listRedemptions: (params: {
     status?: RedemptionStatus;

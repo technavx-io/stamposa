@@ -8,7 +8,7 @@ import {
   ApiPropertyOptional,
   ApiTags,
 } from '@nestjs/swagger';
-import { Business, Staff, StaffRole, StampIssuerType } from '@prisma/client';
+import { AuditActorType, Business, Staff, StaffRole, StampIssuerType } from '@prisma/client';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
@@ -268,8 +268,7 @@ export class StaffConsoleController {
       identifier: this.identifiers.normalize(dto.identifier),
       name: dto.name,
       marketingConsent: dto.marketingConsent,
-      staffId: staff.id,
-      staffName: staff.name,
+      actor: { type: AuditActorType.STAFF, id: staff.id, label: staff.name },
       ipAddress: req.ip ?? null,
     });
   }

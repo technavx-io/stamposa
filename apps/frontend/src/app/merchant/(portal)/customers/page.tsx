@@ -1,15 +1,20 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Gift, Search, Users } from 'lucide-react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronLeft, ChevronRight, Gift, Search, UserPlus, Users } from 'lucide-react';
+import { toast } from 'sonner';
 import { merchantApi } from '@/lib/api/endpoints';
+import { ApiError } from '@/lib/api/client';
 import { useDebounced } from '@/lib/use-debounced';
+import { useMerchant } from '@/lib/auth/merchant-context';
 import { formatPhone, timeAgo } from '@stamposa/ui/lib/utils';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@stamposa/ui/components/button';
 import { Input } from '@/components/ui/field';
+import { Modal } from '@/components/ui/modal';
 import { EmptyState, Panel, Spinner } from '@/components/ui/surface';
 import { ProgressPill } from '@/components/progress-pill';
 import { LoadError } from '@/components/ui/load-error';
@@ -17,6 +22,7 @@ import { LoadError } from '@/components/ui/load-error';
 export default function CustomersPage() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [addOpen, setAddOpen] = useState(false);
   const debouncedSearch = useDebounced(search);
 
   const customers = useQuery({
@@ -32,6 +38,11 @@ export default function CustomersPage() {
       <PageHeader
         title="Customers"
         description={data ? `${data.total} enrolled customer${data.total === 1 ? '' : 's'}` : ' '}
+        action={
+          <Button variant="brand" onClick={() => setAddOpen(true)}>
+            <UserPlus className="size-4" /> Add customer
+          </Button>
+        }
       />
 
       <div className="relative mb-4 max-w-md">
@@ -61,13 +72,18 @@ export default function CustomersPage() {
             description={
               debouncedSearch
                 ? 'Try a different name, phone number or customer code.'
-                : 'Share your QR code — customers appear here the moment they join.'
+                : 'Add a customer by phone or email, or share your QR code so they can join themselves.'
             }
             action={
               !debouncedSearch && (
-                <Link href="/merchant/qr" className="text-sm font-medium text-brand-600">
-                  View QR code →
-                </Link>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <Button variant="brand" size="sm" onClick={() => setAddOpen(true)}>
+                    <UserPlus className="size-4" /> Add customer
+                  </Button>
+                  <Link href="/merchant/qr" className="text-sm font-medium text-brand-600">
+                    View QR code →
+                  </Link>
+                </div>
               )
             }
           />
@@ -152,6 +168,107 @@ export default function CustomersPage() {
           </>
         )}
       </Panel>
+
+      <AddCustomerModal open={addOpen} onClose={() => setAddOpen(false)} />
     </>
+  );
+}
+
+function AddCustomerModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { business } = useMerchant();
+  const [identifier, setIdentifier] = useState('');
+  const [name, setName] = useState('');
+  const [consent, setConsent] = useState(false);
+
+  const reset = () => {
+    setIdentifier('');
+    setName('');
+    setConsent(false);
+  };
+
+  const close = () => {
+    reset();
+    onClose();
+  };
+
+  const add = useMutation({
+    mutationFn: () =>
+      merchantApi.addCustomer({
+        identifier: identifier.trim(),
+        name: name.trim() || undefined,
+        marketingConsent: consent || undefined,
+      }),
+    onSuccess: (result) => {
+      void queryClient.invalidateQueries({ queryKey: ['merchant', 'customers'] });
+      close();
+      toast.success(
+        result.alreadyMember
+          ? 'That customer is already enrolled — opening their card.'
+          : 'Customer added.',
+      );
+      router.push(`/merchant/customers/${result.card.id}`);
+    },
+    onError: (e) => {
+      toast.error(e instanceof ApiError ? e.message : 'Could not add the customer.');
+    },
+  });
+
+  return (
+    <Modal
+      open={open}
+      onClose={close}
+      title="Add a customer"
+      description="Enter their phone number or email — no OTP needed. They can open their card any time by signing in with whichever you use here."
+    >
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (identifier.trim().length >= 3) add.mutate();
+        }}
+      >
+        <div>
+          <label className="mb-1.5 block text-[13px] font-medium text-body">
+            Phone number or email
+          </label>
+          <Input
+            autoFocus
+            placeholder="+91 98765 43210 or name@example.com"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-[13px] font-medium text-body">
+            Name <span className="font-normal text-muted">optional</span>
+          </label>
+          <Input placeholder="Asha" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <label className="flex items-start gap-2.5 text-[13px] text-body">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 accent-brand-600"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+          />
+          The customer agreed to receive offers and updates from {business.name}
+        </label>
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="ghost" onClick={close}>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="brand"
+            disabled={identifier.trim().length < 3}
+            loading={add.isPending}
+          >
+            <UserPlus className="size-4" /> Add customer
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

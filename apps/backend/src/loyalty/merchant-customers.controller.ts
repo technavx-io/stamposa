@@ -8,22 +8,61 @@ import {
   ApiPropertyOptional,
   ApiTags,
 } from '@nestjs/swagger';
-import { Business, Merchant, StampIssuerType } from '@prisma/client';
+import { AuditActorType, Business, Merchant, StampIssuerType } from '@prisma/client';
 import { Transform, Type } from 'class-transformer';
-import { IsArray, IsBoolean, IsInt, IsOptional, IsString, Length, MaxLength } from 'class-validator';
+import {
+  IsArray,
+  IsBoolean,
+  IsInt,
+  IsOptional,
+  IsString,
+  Length,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import { CurrentMerchant, Roles } from '../auth/decorators/auth.decorators';
 import { RequestContext } from '../admin/decorators/admin.decorators';
 import { CustomerCrmService } from './customer-crm.service';
 import { requireBusiness } from '../businesses/business.util';
+import { IdentifierService } from '../common/identifier.service';
 import { ApiOkResponsePaginated, PaginatedDto, PaginationQueryDto } from '../common/dto/pagination.dto';
 import {
   AddStampResultDto,
+  EnrollResultDto,
   MembershipDetailDto,
   MembershipListItemDto,
   StampDto,
 } from './dto/loyalty.dto';
 import { MembershipsService } from './memberships.service';
 import { StampsService } from './stamps.service';
+
+const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
+
+class EnrollCustomerDto {
+  @ApiProperty({
+    example: '+91 98765 43210',
+    description: "The customer's phone number or email address — either one identifies them",
+  })
+  @IsString()
+  @Transform(trim)
+  @MinLength(3)
+  @MaxLength(120)
+  identifier: string;
+
+  @ApiPropertyOptional({ example: 'Asha Patel' })
+  @IsOptional()
+  @IsString()
+  @Transform(trim)
+  @Length(2, 60)
+  name?: string;
+
+  @ApiPropertyOptional({
+    description: 'Only send true when the customer explicitly agreed to marketing.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  marketingConsent?: boolean;
+}
 
 class CustomerListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ description: 'Matches name, phone digits or customer code' })
@@ -88,7 +127,31 @@ export class MerchantCustomersController {
     private readonly memberships: MembershipsService,
     private readonly stamps: StampsService,
     private readonly crm: CustomerCrmService,
+    private readonly identifiers: IdentifierService,
   ) {}
+
+  @Post()
+  @Idempotent()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Add a customer manually by phone or email (owner-merchant, no OTP needed)',
+  })
+  @ApiOkResponse({ type: EnrollResultDto })
+  addCustomer(
+    @CurrentMerchant() merchant: MerchantWithBusiness,
+    @Body() dto: EnrollCustomerDto,
+    @RequestContext() meta: Meta,
+  ): Promise<EnrollResultDto> {
+    const business = requireBusiness(merchant.business);
+    return this.memberships.enrollAtCounter({
+      businessId: business.id,
+      identifier: this.identifiers.normalize(dto.identifier),
+      name: dto.name,
+      marketingConsent: dto.marketingConsent,
+      actor: { type: AuditActorType.MERCHANT, id: merchant.id, label: merchant.name },
+      ipAddress: meta.ipAddress,
+    });
+  }
 
   @Get()
   @ApiOperation({ summary: 'List/search customers of this business (paginated)' })

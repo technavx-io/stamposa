@@ -170,8 +170,11 @@ export class MembershipsService {
     identifier: Identifier;
     name?: string;
     marketingConsent?: boolean;
-    staffId: string;
-    staffName: string;
+    /**
+     * Who is enrolling — a staff member at the till, or the owner-merchant
+     * adding a customer from the dashboard. Attributes the audit row.
+     */
+    actor: { type: AuditActorType; id: string; label: string };
     ipAddress?: string | null;
   }): Promise<EnrollResultDto> {
     const business = await this.prisma.business.findUnique({
@@ -250,9 +253,9 @@ export class MembershipsService {
           include,
         });
         await this.audit.record({
-          actorType: AuditActorType.STAFF,
-          actorId: params.staffId,
-          actorLabel: params.staffName,
+          actorType: params.actor.type,
+          actorId: params.actor.id,
+          actorLabel: params.actor.label,
           action: 'customer.enrolled_at_counter',
           targetType: 'membership',
           targetId: membership.id,
