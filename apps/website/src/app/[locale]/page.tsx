@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import {
   ArrowRight,
   BarChart3,
@@ -19,77 +18,73 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Button } from '@stamposa/ui/components/button';
 import { ThemeToggleCompact } from '@stamposa/ui/components/theme-toggle';
 import { CounterDemo } from '@/components/marketing/counter-demo';
+import { LanguageSwitcher } from '@/components/marketing/language-switcher';
 import { StaffConsoleDemo } from '@/components/marketing/staff-console-demo';
 import { StampDemo } from '@/components/marketing/stamp-demo';
 import { StayInTheLoop } from '@/components/marketing/stay-in-the-loop';
+import { Link } from '@/i18n/navigation';
 
 import { appHref } from '@stamposa/ui/lib/hosts';
 
-/** Everything a shop gets, grouped by the person who touches it. */
-const roles = [
+/** Structural data for the three role blocks; copy comes from messages. */
+const roleMeta = [
   {
     key: 'owner',
-    eyebrow: 'For the owner',
-    title: 'See the shop without standing in it',
-    body: 'Today’s stamps, who is coming back, which rewards are waiting to be handed over. Every number is a real count from the counter, not an estimate.',
-    points: [
-      'Dashboard with today’s activity as it happens',
-      '7, 30 and 90-day trends against the period before',
-      'Customer list with visit history you can export any time',
-      'A ledger of every stamp and correction, with who made it',
-    ],
     shot: '/screens/merchant-dashboard.png',
     shotAlt: 'Stamposa merchant dashboard showing today’s stamps, live activity and campaign status',
     wide: true,
   },
   {
     key: 'counter',
-    eyebrow: 'For the counter',
-    title: 'Two taps, mid-queue',
-    body: 'Staff sign in with their phone number. No terminal, no training. Scan the customer’s QR or type their name — the card comes up and one tap stamps it.',
-    points: [
-      'Camera scanning, or search by phone, name or code',
-      'Enrol a new customer at the till without an OTP',
-      '60-second undo for mistakes — 15 minutes for managers',
-      'Hand over rewards and mark them redeemed on the spot',
-    ],
     shot: '/screens/staff-console.png',
     shotAlt: 'Stamposa staff console on a phone showing customer search and add-stamp buttons',
     wide: false,
   },
   {
     key: 'customer',
-    eyebrow: 'For the customer',
-    title: 'No app. Ever.',
-    body: 'They scan your QR, verify their number once, and the card is theirs. It updates while they watch, and it cannot be left at home or put through the wash.',
-    points: [
-      'Joins in under a minute from any phone',
-      'Stamps appear live — no refresh, no waiting',
-      'Add to Apple Wallet or Google Wallet in one tap',
-      'Rewards show a code the counter can honour instantly',
-    ],
     shot: '/screens/customer-card.png',
     shotAlt: 'A Stamposa customer loyalty card on a phone with stamps, QR code and wallet buttons',
     wide: false,
   },
 ] as const;
 
-const included = [
-  { icon: QrCode, title: 'One QR to join', text: 'Print the standee once. Every customer starts from the same scan.' },
-  { icon: ScanLine, title: 'Camera scanning', text: 'Point the phone at the customer’s card. Works on iPhone and Android.' },
-  { icon: RotateCcw, title: 'Undo mistakes', text: 'Take a stamp back within a minute. Managers get fifteen.' },
-  { icon: Users, title: 'Your customer list', text: 'Names, numbers, visit history — exportable to CSV whenever you like.' },
-  { icon: BarChart3, title: 'Honest analytics', text: 'Repeat rate, busiest days, and which staff member is stamping most.' },
-  { icon: Gift, title: 'Reward tracking', text: 'Every earned reward is a voucher: waiting, handed over, or voided.' },
-  { icon: Wallet, title: 'Wallet passes', text: 'Cards live in Apple and Google Wallet, updating after every visit.' },
-  { icon: ShieldCheck, title: 'Fraud rails', text: 'Daily stamp caps and a full audit trail of every correction made.' },
-  { icon: Download, title: 'Nothing locked in', text: 'Export your customers and history any time. The data is yours.' },
-] as const;
+/** Icons for the "included" grid, in the same order as the messages array. */
+const includedIcons = [QrCode, ScanLine, RotateCcw, Users, BarChart3, Gift, Wallet, ShieldCheck, Download];
 
-export default function LandingPage() {
+export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  const t = await getTranslations('home');
+  const tn = await getTranslations('nav');
+  const tf = await getTranslations('footer');
+
+  const roles = roleMeta.map((r) => ({
+    ...r,
+    eyebrow: t(`roles.${r.key}Eyebrow`),
+    title: t(`roles.${r.key}Title`),
+    body: t(`roles.${r.key}Body`),
+    points: t.raw(`roles.${r.key}Points`) as string[],
+  }));
+  const included = (t.raw('included.items') as { title: string; text: string }[]).map((item, i) => ({
+    ...item,
+    icon: includedIcons[i],
+  }));
+  const replaces = [
+    { before: t('replaces.before1'), after: t('replaces.after1') },
+    { before: t('replaces.before2'), after: t('replaces.after2') },
+    { before: t('replaces.before3'), after: t('replaces.after3') },
+  ];
+  const steps = [
+    { t: t('setup.step1Title'), d: t('setup.step1Desc') },
+    { t: t('setup.step2Title'), d: t('setup.step2Desc') },
+    { t: t('setup.step3Title'), d: t('setup.step3Desc') },
+  ];
+
   return (
     <div className="min-h-dvh bg-surface text-strong">
       {/* ── Nav ───────────────────────────────────────────────────────── */}
@@ -105,21 +100,22 @@ export default function LandingPage() {
             Stamposa
           </Link>
           <nav className="hidden items-center gap-7 text-[14px] text-body md:flex">
-            <a href="#how" className="transition-colors hover:text-strong">How it works</a>
-            <a href="#roles" className="transition-colors hover:text-strong">What you get</a>
-            <a href="#included" className="transition-colors hover:text-strong">Features</a>
-            <Link href="/guide" className="transition-colors hover:text-strong">Guide</Link>
-            <Link href="/pricing" className="transition-colors hover:text-strong">Pricing</Link>
-            <Link href="/blog" className="transition-colors hover:text-strong">Blog</Link>
+            <a href="#how" className="transition-colors hover:text-strong">{tn('howItWorks')}</a>
+            <a href="#roles" className="transition-colors hover:text-strong">{tn('whatYouGet')}</a>
+            <a href="#included" className="transition-colors hover:text-strong">{tn('features')}</a>
+            <Link href="/guide" className="transition-colors hover:text-strong">{tn('guide')}</Link>
+            <Link href="/pricing" className="transition-colors hover:text-strong">{tn('pricing')}</Link>
+            <Link href="/blog" className="transition-colors hover:text-strong">{tn('blog')}</Link>
           </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <LanguageSwitcher className="hidden sm:inline-flex" />
             <ThemeToggleCompact />
-            <Link href={appHref("/staff/login")}>
-              <Button variant="ghost" size="sm" className="whitespace-nowrap">Staff login</Button>
-            </Link>
-            <Link href={appHref("/merchant/login")}>
-              <Button variant="brand" size="sm" className="whitespace-nowrap">Merchant sign in</Button>
-            </Link>
+            <a href={appHref('/staff/login')}>
+              <Button variant="ghost" size="sm" className="whitespace-nowrap">{tn('staffLogin')}</Button>
+            </a>
+            <a href={appHref('/merchant/login')}>
+              <Button variant="brand" size="sm" className="whitespace-nowrap">{tn('merchantSignIn')}</Button>
+            </a>
           </div>
         </div>
       </header>
@@ -128,38 +124,36 @@ export default function LandingPage() {
       <section className="mx-auto grid w-full max-w-6xl items-center gap-14 px-5 py-16 lg:grid-cols-2 lg:py-24">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 font-brand-mono text-[11px] tracking-widest text-brand-700 uppercase">
-            <Stamp className="size-3" aria-hidden /> Digital stamp cards
+            <Stamp className="size-3" aria-hidden /> {t('hero.badge')}
           </span>
           <h1 className="mt-5 font-display text-[2.6rem] leading-[1.04] font-semibold tracking-tight text-strong sm:text-6xl">
-            Paper punch cards,
-            <span className="block text-brand-600">without the paper.</span>
+            {t('hero.titleLine1')}
+            <span className="block text-brand-600">{t('hero.titleLine2')}</span>
           </h1>
           <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-body">
-            Stamposa runs the loyalty card for your café, salon or shop. Customers join by
-            scanning one QR — no app to download. Staff stamp from any phone. You keep the
-            customer list.
+            {t('hero.subtitle')}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href={appHref("/merchant/login")}>
+            <a href={appHref('/merchant/login')}>
               <Button variant="brand" size="lg" className="rounded-xl">
-                Start your program <ArrowRight className="size-4" />
+                {t('hero.startProgram')} <ArrowRight className="size-4" />
               </Button>
-            </Link>
-            <Link href={appHref("/join/brew-and-bean")}>
+            </a>
+            <a href={appHref('/join/brew-and-bean')}>
               <Button variant="secondary" size="lg" className="rounded-xl">
-                <ScanLine className="size-4" /> Try a demo card
+                <ScanLine className="size-4" /> {t('hero.tryDemo')}
               </Button>
-            </Link>
+            </a>
           </div>
           <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] text-muted">
             <span className="inline-flex items-center gap-1.5">
-              <Check className="size-3.5 text-emerald-600" aria-hidden /> Live in five minutes
+              <Check className="size-3.5 text-emerald-600" aria-hidden /> {t('hero.check1')}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Check className="size-3.5 text-emerald-600" aria-hidden /> No hardware to buy
+              <Check className="size-3.5 text-emerald-600" aria-hidden /> {t('hero.check2')}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Check className="size-3.5 text-emerald-600" aria-hidden /> No app for customers
+              <Check className="size-3.5 text-emerald-600" aria-hidden /> {t('hero.check3')}
             </span>
           </p>
         </div>
@@ -172,20 +166,7 @@ export default function LandingPage() {
       {/* ── What it replaces ──────────────────────────────────────────── */}
       <section className="border-y border-line/70 bg-paper-tint">
         <div className="mx-auto grid w-full max-w-6xl gap-8 px-5 py-14 sm:grid-cols-3">
-          {[
-            {
-              before: 'Card left at home',
-              after: 'The card is on their phone, and in their wallet app.',
-            },
-            {
-              before: 'Stamps you cannot count',
-              after: 'Every stamp is recorded with who added it and when.',
-            },
-            {
-              before: 'No idea who your regulars are',
-              after: 'A customer list with visit history you actually own.',
-            },
-          ].map((row) => (
+          {replaces.map((row) => (
             <div key={row.before}>
               <p className="font-brand-mono text-[11px] tracking-widest text-zinc-400 uppercase line-through decoration-zinc-300">
                 {row.before}
@@ -200,15 +181,13 @@ export default function LandingPage() {
       <section id="how" className="mx-auto w-full max-w-6xl px-5 py-20 sm:py-24">
         <div className="max-w-2xl">
           <p className="font-brand-mono text-[11px] tracking-widest text-brand-600 uppercase">
-            How it works
+            {t('how.eyebrow')}
           </p>
           <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-strong sm:text-4xl">
-            The same moment, from both sides of the counter
+            {t('how.title')}
           </h2>
           <p className="mt-4 text-[16px] leading-relaxed text-body">
-            This is the whole product: a customer shows their card, a staff member taps once,
-            and the stamp appears on the customer’s phone before they have put it back in
-            their pocket.
+            {t('how.body')}
           </p>
         </div>
 
@@ -221,23 +200,10 @@ export default function LandingPage() {
       <section className="border-y border-line/70 bg-ink">
         <div className="mx-auto w-full max-w-6xl px-5 py-16">
           <h2 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-            Setting it up takes an afternoon at most
+            {t('setup.title')}
           </h2>
           <ol className="mt-9 grid gap-8 sm:grid-cols-3">
-            {[
-              {
-                t: 'Create your card',
-                d: 'Name the programme, pick how many stamps earn the reward, and write what they win.',
-              },
-              {
-                t: 'Print the QR',
-                d: 'Download the standee and put it on the counter. That one code is how every customer joins.',
-              },
-              {
-                t: 'Add your staff',
-                d: 'They sign in with their own phone number. Managers get undo powers and the team view.',
-              },
-            ].map((s, i) => (
+            {steps.map((s, i) => (
               <li key={s.t}>
                 <span className="font-brand-mono text-[11px] tracking-widest text-brand-300">
                   {String(i + 1).padStart(2, '0')}
@@ -254,10 +220,10 @@ export default function LandingPage() {
       <section id="roles" className="mx-auto w-full max-w-6xl px-5 py-20 sm:py-24">
         <div className="max-w-2xl">
           <p className="font-brand-mono text-[11px] tracking-widest text-brand-600 uppercase">
-            What you get
+            {t('roles.eyebrow')}
           </p>
           <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-strong sm:text-4xl">
-            Three people use it. Each gets their own screen.
+            {t('roles.title')}
           </h2>
         </div>
 
@@ -328,22 +294,20 @@ export default function LandingPage() {
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-[0.85fr_1.15fr]">
           <div>
             <p className="font-brand-mono text-[11px] tracking-widest text-brand-600 uppercase">
-              Numbers you can trust
+              {t('analytics.eyebrow')}
             </p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-strong sm:text-4xl">
-              Find out if it is actually working
+              {t('analytics.title')}
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed text-body">
-              Loyalty is only worth running if people come back. Stamposa shows your repeat
-              rate, how each period compares to the one before, and which days are busy —
-              counted in your own timezone, so a late close does not split one night in two.
+              {t('analytics.body')}
             </p>
-            <Link
-              href={appHref("/merchant/login")}
+            <a
+              href={appHref('/merchant/login')}
               className="mt-6 inline-flex items-center gap-1.5 text-[14px] font-medium text-brand-600 transition-colors hover:text-brand-700"
             >
-              See it with demo data <ArrowRight className="size-4" />
-            </Link>
+              {t('analytics.link')} <ArrowRight className="size-4" />
+            </a>
           </div>
           <div className="overflow-hidden rounded-2xl border border-line shadow-2xl shadow-ink/10">
             <Image
@@ -362,14 +326,13 @@ export default function LandingPage() {
       <section id="included" className="mx-auto w-full max-w-6xl px-5 py-20 sm:py-24">
         <div className="max-w-2xl">
           <p className="font-brand-mono text-[11px] tracking-widest text-brand-600 uppercase">
-            Included
+            {t('included.eyebrow')}
           </p>
           <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-strong sm:text-4xl">
-            Everything, for every shop
+            {t('included.title')}
           </h2>
           <p className="mt-4 text-[16px] leading-relaxed text-body">
-            No feature gates on the things that matter. Exporting your own customer list is
-            not a premium add-on.
+            {t('included.body')}
           </p>
         </div>
 
@@ -391,22 +354,20 @@ export default function LandingPage() {
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
             <p className="font-brand-mono text-[11px] tracking-widest text-brand-600 uppercase">
-              Apple &amp; Google Wallet
+              {t('wallet.eyebrow')}
             </p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-strong sm:text-4xl">
-              The card sits next to their boarding passes
+              {t('wallet.title')}
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed text-body">
-              One tap adds your loyalty card to Apple Wallet or Google Wallet — and it stays
-              current. Every stamp your staff adds pushes to the pass within seconds, so the
-              number on their phone is never stale.
+              {t('wallet.body')}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <span className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-[14px] font-medium text-white">
-                <Wallet className="size-4" aria-hidden /> Add to Apple Wallet
+                <Wallet className="size-4" aria-hidden /> {t('wallet.appleBadge')}
               </span>
               <span className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-[14px] font-medium text-white">
-                <Smartphone className="size-4" aria-hidden /> Save to Google Wallet
+                <Smartphone className="size-4" aria-hidden /> {t('wallet.googleBadge')}
               </span>
             </div>
           </div>
@@ -429,25 +390,25 @@ export default function LandingPage() {
       <section className="mx-auto w-full max-w-6xl px-5 py-20 sm:py-28">
         <div className="rounded-3xl bg-ink px-6 py-14 text-center sm:px-14">
           <h2 className="mx-auto max-w-xl font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            Put the punch cards in the bin
+            {t('close.title')}
           </h2>
           <p className="mx-auto mt-4 max-w-md text-[16px] leading-relaxed text-white/65">
-            Set up your card, print the QR, and stamp your first customer today.
+            {t('close.body')}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link href={appHref("/merchant/login")}>
+            <a href={appHref('/merchant/login')}>
               <Button variant="brand" size="lg" className="rounded-xl">
-                Start your program <ArrowRight className="size-4" />
+                {t('close.startProgram')} <ArrowRight className="size-4" />
               </Button>
-            </Link>
-            <Link href={appHref("/join/brew-and-bean")}>
+            </a>
+            <a href={appHref('/join/brew-and-bean')}>
               <Button
                 size="lg"
                 className="rounded-xl border border-white/25 bg-transparent text-white hover:bg-white/10"
               >
-                See a customer card
+                {t('close.seeCard')}
               </Button>
-            </Link>
+            </a>
           </div>
         </div>
       </section>
@@ -466,33 +427,33 @@ export default function LandingPage() {
               Stamposa
             </p>
             <p className="mt-2 text-[13px] text-muted">
-              Digital loyalty cards for cafés, salons and shops.
+              {tf('tagline')}
             </p>
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-body">
             <Link href="/guide" className="transition-colors hover:text-strong">
-              <BookOpen className="mr-1.5 inline size-3.5" aria-hidden />Guide
+              <BookOpen className="mr-1.5 inline size-3.5" aria-hidden />{tf('guide')}
             </Link>
             <Link href="/pricing" className="transition-colors hover:text-strong">
-              <Tag className="mr-1.5 inline size-3.5" aria-hidden />Pricing
+              <Tag className="mr-1.5 inline size-3.5" aria-hidden />{tf('pricing')}
             </Link>
             <Link href="/blog" className="transition-colors hover:text-strong">
-              <Newspaper className="mr-1.5 inline size-3.5" aria-hidden />Blog
+              <Newspaper className="mr-1.5 inline size-3.5" aria-hidden />{tf('blog')}
             </Link>
-            <Link href={appHref("/merchant/login")} className="transition-colors hover:text-strong">
-              <Store className="mr-1.5 inline size-3.5" aria-hidden />Merchant sign in
-            </Link>
-            <Link href={appHref("/staff/login")} className="transition-colors hover:text-strong">
-              Staff login
-            </Link>
-            <Link href={appHref("/my-cards")} className="transition-colors hover:text-strong">
-              My cards
-            </Link>
+            <a href={appHref('/merchant/login')} className="transition-colors hover:text-strong">
+              <Store className="mr-1.5 inline size-3.5" aria-hidden />{tf('merchantSignIn')}
+            </a>
+            <a href={appHref('/staff/login')} className="transition-colors hover:text-strong">
+              {tf('staffLogin')}
+            </a>
+            <a href={appHref('/my-cards')} className="transition-colors hover:text-strong">
+              {tf('myCards')}
+            </a>
           </nav>
         </div>
         <div className="border-t border-line/70">
           <p className="mx-auto w-full max-w-6xl px-5 py-5 text-[12.5px] text-muted">
-            © {new Date().getFullYear()} Stamposa · stamposa.com
+            {tf('copyright', { year: new Date().getFullYear() })}
           </p>
         </div>
       </footer>

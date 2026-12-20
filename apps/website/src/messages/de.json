@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "title": "Stamposa — digitale Treuekarten für Cafés, Salons und Läden",
+    "description": "Ersetzen Sie Papier-Stempelkarten durch ein Treueprogramm, das sich selbst verwaltet. Kunden machen mit, indem sie einen QR scannen — ganz ohne App. Mitarbeiter stempeln vom Handy. Die Kundenliste gehört Ihnen.",
+    "ogTitle": "Stamposa — digitale Treuekarten für lokale Geschäfte",
+    "ogDescription": "Ersetzen Sie Papier-Stempelkarten durch ein Treueprogramm, das sich selbst verwaltet. Keine App für Kunden, keine Hardware für Sie."
+  },
+  "switcher": {
+    "label": "Sprache"
+  },
+  "nav": {
+    "howItWorks": "So funktioniert's",
+    "whatYouGet": "Das bekommen Sie",
+    "features": "Funktionen",
+    "guide": "Leitfaden",
+    "pricing": "Preise",
+    "blog": "Blog",
+    "staffLogin": "Mitarbeiter-Login",
+    "merchantSignIn": "Händler-Anmeldung"
+  },
+  "footer": {
+    "tagline": "Digitale Treuekarten für Cafés, Salons und Läden.",
+    "guide": "Leitfaden",
+    "pricing": "Preise",
+    "blog": "Blog",
+    "merchantSignIn": "Händler-Anmeldung",
+    "staffLogin": "Mitarbeiter-Login",
+    "myCards": "Meine Karten",
+    "copyright": "© {year} Stamposa · stamposa.com",
+    "privacy": "Datenschutz",
+    "terms": "AGB",
+    "refunds": "Erstattungen",
+    "cookies": "Cookies",
+    "dpa": "AVV"
+  },
+  "home": {
+    "hero": {
+      "badge": "Digitale Stempelkarten",
+      "titleLine1": "Papier-Stempelkarten,",
+      "titleLine2": "ohne das Papier.",
+      "subtitle": "Stamposa übernimmt die Treuekarte für Ihr Café, Ihren Salon oder Laden. Kunden machen mit, indem sie einen QR scannen — keine App zum Herunterladen. Mitarbeiter stempeln vom Handy. Die Kundenliste gehört Ihnen.",
+      "startProgram": "Programm starten",
+      "tryDemo": "Demo-Karte testen",
+      "check1": "In fünf Minuten startklar",
+      "check2": "Keine Hardware nötig",
+      "check3": "Keine App für Kunden"
+    },
+    "replaces": {
+      "before1": "Karte zu Hause vergessen",
+      "after1": "Die Karte ist auf dem Handy — und in der Wallet-App.",
+      "before2": "Stempel, die niemand zählen kann",
+      "after2": "Jeder Stempel wird erfasst: wer ihn gesetzt hat und wann.",
+      "before3": "Keine Ahnung, wer Ihre Stammkunden sind",
+      "after3": "Eine Kundenliste mit Besuchsverlauf, die wirklich Ihnen gehört."
+    },
+    "how": {
+      "eyebrow": "So funktioniert's",
+      "title": "Derselbe Moment — von beiden Seiten des Tresens",
+      "body": "Das ist das ganze Produkt: Ein Kunde zeigt seine Karte, ein Mitarbeiter tippt einmal, und der Stempel erscheint auf dem Handy des Kunden, noch bevor er es wieder eingesteckt hat."
+    },
+    "setup": {
+      "title": "Die Einrichtung dauert höchstens einen Nachmittag",
+      "step1Title": "Karte erstellen",
+      "step1Desc": "Benennen Sie das Programm, legen Sie fest, wie viele Stempel die Belohnung bringen, und schreiben Sie, was es zu gewinnen gibt.",
+      "step2Title": "QR drucken",
+      "step2Desc": "Laden Sie den Aufsteller herunter und stellen Sie ihn auf den Tresen. Über diesen einen Code machen alle Kunden mit.",
+      "step3Title": "Mitarbeiter hinzufügen",
+      "step3Desc": "Sie melden sich mit ihrer eigenen Handynummer an. Manager bekommen Rückgängig-Rechte und die Team-Ansicht."
+    },
+    "roles": {
+      "eyebrow": "Das bekommen Sie",
+      "title": "Drei Personen nutzen es. Jede bekommt ihren eigenen Bildschirm.",
+      "ownerEyebrow": "Für den Inhaber",
+      "ownerTitle": "Den Laden im Blick, ohne drinzustehen",
+      "ownerBody": "Die Stempel von heute, wer wiederkommt, welche Belohnungen auf die Übergabe warten. Jede Zahl ist eine echte Zählung vom Tresen, keine Schätzung.",
+      "ownerPoints": [
+        "Dashboard mit der heutigen Aktivität in Echtzeit",
+        "Trends über 7, 30 und 90 Tage im Vergleich zum Vorzeitraum",
+        "Kundenliste mit Besuchsverlauf, jederzeit exportierbar",
+        "Ein Protokoll jedes Stempels und jeder Korrektur, inklusive Urheber"
+      ],
+      "counterEyebrow": "Für den Tresen",
+      "counterTitle": "Zwei Taps, mitten im Ansturm",
+      "counterBody": "Mitarbeiter melden sich mit ihrer Handynummer an. Kein Terminal, keine Schulung. Scannen Sie den QR des Kunden oder tippen Sie den Namen — die Karte erscheint und ein Tap stempelt sie.",
+      "counterPoints": [
+        "Kamera-Scan, oder Suche nach Telefon, Name oder Code",
+        "Neuen Kunden an der Kasse anmelden — ohne OTP",
+        "60 Sekunden zum Rückgängigmachen — 15 Minuten für Manager",
+        "Belohnungen übergeben und direkt als eingelöst markieren"
+      ],
+      "customerEyebrow": "Für den Kunden",
+      "customerTitle": "Keine App. Niemals.",
+      "customerBody": "Sie scannen Ihren QR, bestätigen einmal ihre Nummer, und die Karte gehört ihnen. Sie aktualisiert sich live und kann weder zu Hause vergessen noch mitgewaschen werden.",
+      "customerPoints": [
+        "In unter einer Minute dabei — von jedem Handy",
+        "Stempel erscheinen live — kein Aktualisieren, kein Warten",
+        "Mit einem Tap in Apple Wallet oder Google Wallet",
+        "Belohnungen zeigen einen Code, den der Tresen sofort einlöst"
+      ]
+    },
+    "analytics": {
+      "eyebrow": "Zahlen, auf die Sie sich verlassen können",
+      "title": "Finden Sie heraus, ob es wirklich funktioniert",
+      "body": "Ein Treueprogramm lohnt sich nur, wenn Leute wiederkommen. Stamposa zeigt Ihre Wiederkehrerquote, wie jeder Zeitraum zum vorherigen steht und welche Tage voll sind — gezählt in Ihrer eigenen Zeitzone, damit ein spätes Schließen eine Nacht nicht in zwei teilt.",
+      "link": "Mit Demo-Daten ansehen"
+    },
+    "included": {
+      "eyebrow": "Inklusive",
+      "title": "Alles, für jeden Laden",
+      "body": "Keine Funktionssperren bei dem, was zählt. Ihre eigene Kundenliste zu exportieren ist kein Premium-Extra.",
+      "items": [
+        { "title": "Ein QR zum Mitmachen", "text": "Aufsteller einmal drucken. Jeder Kunde startet mit demselben Scan." },
+        { "title": "Kamera-Scan", "text": "Richten Sie das Handy auf die Kundenkarte. Funktioniert auf iPhone und Android." },
+        { "title": "Fehler rückgängig machen", "text": "Nehmen Sie einen Stempel binnen einer Minute zurück. Manager haben fünfzehn." },
+        { "title": "Ihre Kundenliste", "text": "Namen, Nummern, Besuchsverlauf — jederzeit als CSV exportierbar." },
+        { "title": "Ehrliche Analysen", "text": "Wiederkehrerquote, die vollsten Tage und welcher Mitarbeiter am meisten stempelt." },
+        { "title": "Belohnungen verfolgen", "text": "Jede verdiente Belohnung ist ein Gutschein: wartend, übergeben oder storniert." },
+        { "title": "Wallet-Pässe", "text": "Karten leben in Apple und Google Wallet und aktualisieren sich nach jedem Besuch." },
+        { "title": "Schutz vor Betrug", "text": "Tägliche Stempelgrenzen und ein lückenloses Protokoll jeder Korrektur." },
+        { "title": "Nichts eingesperrt", "text": "Exportieren Sie Kunden und Verlauf jederzeit. Die Daten gehören Ihnen." }
+      ]
+    },
+    "wallet": {
+      "eyebrow": "Apple & Google Wallet",
+      "title": "Die Karte liegt neben ihren Bordkarten",
+      "body": "Ein Tap fügt Ihre Treuekarte zu Apple Wallet oder Google Wallet hinzu — und sie bleibt aktuell. Jeder Stempel Ihrer Mitarbeiter wird in Sekunden auf den Pass übertragen, sodass die Zahl auf dem Handy nie veraltet ist.",
+      "appleBadge": "Zu Apple Wallet hinzufügen",
+      "googleBadge": "In Google Wallet speichern"
+    },
+    "close": {
+      "title": "Ab mit den Stempelkarten in die Tonne",
+      "body": "Richten Sie Ihre Karte ein, drucken Sie den QR und stempeln Sie heute noch Ihren ersten Kunden.",
+      "startProgram": "Programm starten",
+      "seeCard": "Eine Kundenkarte ansehen"
+    }
+  }
+}

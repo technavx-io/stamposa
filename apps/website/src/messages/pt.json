@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "title": "Stamposa — cartões de fidelidade digitais para cafés, salões e lojas",
+    "description": "Troque os cartões de carimbo de papel por um programa de fidelidade que funciona sozinho. Os clientes entram escaneando um QR — sem app. A equipe carimba de qualquer celular. A lista de clientes é sua.",
+    "ogTitle": "Stamposa — cartões de fidelidade digitais para pequenos negócios",
+    "ogDescription": "Troque os cartões de carimbo de papel por um programa de fidelidade que funciona sozinho. Sem app para o cliente, sem hardware para você."
+  },
+  "switcher": {
+    "label": "Idioma"
+  },
+  "nav": {
+    "howItWorks": "Como funciona",
+    "whatYouGet": "O que você recebe",
+    "features": "Recursos",
+    "guide": "Guia",
+    "pricing": "Preços",
+    "blog": "Blog",
+    "staffLogin": "Acesso da equipe",
+    "merchantSignIn": "Entrar como lojista"
+  },
+  "footer": {
+    "tagline": "Cartões de fidelidade digitais para cafés, salões e lojas.",
+    "guide": "Guia",
+    "pricing": "Preços",
+    "blog": "Blog",
+    "merchantSignIn": "Entrar como lojista",
+    "staffLogin": "Acesso da equipe",
+    "myCards": "Meus cartões",
+    "copyright": "© {year} Stamposa · stamposa.com",
+    "privacy": "Privacidade",
+    "terms": "Termos",
+    "refunds": "Reembolsos",
+    "cookies": "Cookies",
+    "dpa": "DPA"
+  },
+  "home": {
+    "hero": {
+      "badge": "Cartões de carimbo digitais",
+      "titleLine1": "Cartões de carimbo de papel,",
+      "titleLine2": "sem o papel.",
+      "subtitle": "A Stamposa cuida do cartão de fidelidade do seu café, salão ou loja. Os clientes entram escaneando um QR — sem baixar app. A equipe carimba de qualquer celular. A lista de clientes é sua.",
+      "startProgram": "Comece seu programa",
+      "tryDemo": "Testar um cartão demo",
+      "check1": "No ar em cinco minutos",
+      "check2": "Sem hardware para comprar",
+      "check3": "Sem app para o cliente"
+    },
+    "replaces": {
+      "before1": "Cartão esquecido em casa",
+      "after1": "O cartão fica no celular e na carteira digital.",
+      "before2": "Carimbos impossíveis de controlar",
+      "after2": "Cada carimbo é registrado com quem o adicionou e quando.",
+      "before3": "Sem saber quem são seus clientes fiéis",
+      "after3": "Uma lista de clientes com histórico de visitas que é realmente sua."
+    },
+    "how": {
+      "eyebrow": "Como funciona",
+      "title": "O mesmo momento, dos dois lados do balcão",
+      "body": "Este é o produto inteiro: o cliente mostra o cartão, um atendente toca uma vez e o carimbo aparece no celular do cliente antes mesmo de ele guardá-lo no bolso."
+    },
+    "setup": {
+      "title": "Configurar leva uma tarde, no máximo",
+      "step1Title": "Crie seu cartão",
+      "step1Desc": "Dê nome ao programa, escolha quantos carimbos valem a recompensa e escreva o que o cliente ganha.",
+      "step2Title": "Imprima o QR",
+      "step2Desc": "Baixe o display de balcão e coloque no caixa. É esse código único que faz todo cliente entrar.",
+      "step3Title": "Adicione sua equipe",
+      "step3Desc": "Eles entram com o próprio número de celular. Gerentes ganham poder de desfazer e a visão do time."
+    },
+    "roles": {
+      "eyebrow": "O que você recebe",
+      "title": "Três pessoas usam. Cada uma tem a sua tela.",
+      "ownerEyebrow": "Para o dono",
+      "ownerTitle": "Veja a loja sem estar dentro dela",
+      "ownerBody": "Os carimbos de hoje, quem está voltando, quais recompensas esperam para ser entregues. Cada número é uma contagem real do balcão, não uma estimativa.",
+      "ownerPoints": [
+        "Painel com a atividade de hoje em tempo real",
+        "Tendências de 7, 30 e 90 dias comparadas ao período anterior",
+        "Lista de clientes com histórico de visitas que você exporta quando quiser",
+        "Um registro de cada carimbo e correção, com quem o fez"
+      ],
+      "counterEyebrow": "Para o balcão",
+      "counterTitle": "Dois toques, no meio da fila",
+      "counterBody": "A equipe entra com o número de celular. Sem terminal, sem treinamento. Escaneie o QR do cliente ou digite o nome — o cartão aparece e um toque carimba.",
+      "counterPoints": [
+        "Leitura pela câmera, ou busca por telefone, nome ou código",
+        "Cadastre um novo cliente no caixa sem OTP",
+        "Desfazer em 60 segundos para erros — 15 minutos para gerentes",
+        "Entregue recompensas e marque como resgatadas na hora"
+      ],
+      "customerEyebrow": "Para o cliente",
+      "customerTitle": "Sem app. Nunca.",
+      "customerBody": "Ele escaneia seu QR, confirma o número uma vez e o cartão é dele. Atualiza enquanto ele olha e não pode ser esquecido em casa nem ir parar na máquina de lavar.",
+      "customerPoints": [
+        "Entra em menos de um minuto de qualquer celular",
+        "Os carimbos aparecem ao vivo — sem atualizar a página, sem espera",
+        "Adicione à Apple Wallet ou Google Wallet com um toque",
+        "As recompensas mostram um código que o balcão valida na hora"
+      ]
+    },
+    "analytics": {
+      "eyebrow": "Números em que você pode confiar",
+      "title": "Descubra se está realmente funcionando",
+      "body": "Fidelidade só vale a pena se as pessoas voltam. A Stamposa mostra sua taxa de retorno, como cada período se compara ao anterior e quais dias são movimentados — contados no seu próprio fuso, para que um fechamento tarde da noite não divida uma noite em duas.",
+      "link": "Veja com dados de demonstração"
+    },
+    "included": {
+      "eyebrow": "Incluído",
+      "title": "Tudo, para toda loja",
+      "body": "Sem travas nos recursos que importam. Exportar sua própria lista de clientes não é um extra premium.",
+      "items": [
+        { "title": "Um QR para entrar", "text": "Imprima o display uma vez. Todo cliente começa pelo mesmo scan." },
+        { "title": "Leitura pela câmera", "text": "Aponte o celular para o cartão do cliente. Funciona em iPhone e Android." },
+        { "title": "Desfazer erros", "text": "Retire um carimbo em até um minuto. Gerentes têm quinze." },
+        { "title": "Sua lista de clientes", "text": "Nomes, números, histórico de visitas — exportável em CSV quando quiser." },
+        { "title": "Análises honestas", "text": "Taxa de retorno, dias mais movimentados e qual atendente mais carimba." },
+        { "title": "Controle de recompensas", "text": "Cada recompensa ganha é um voucher: aguardando, entregue ou anulado." },
+        { "title": "Passes de carteira", "text": "Os cartões vivem na Apple e na Google Wallet, atualizando a cada visita." },
+        { "title": "Proteção contra fraude", "text": "Limites diários de carimbos e um histórico completo de cada correção feita." },
+        { "title": "Nada preso", "text": "Exporte seus clientes e o histórico quando quiser. Os dados são seus." }
+      ]
+    },
+    "wallet": {
+      "eyebrow": "Apple & Google Wallet",
+      "title": "O cartão fica ao lado dos cartões de embarque",
+      "body": "Um toque adiciona seu cartão de fidelidade à Apple Wallet ou Google Wallet — e ele se mantém atualizado. Cada carimbo que sua equipe adiciona chega ao passe em segundos, então o número no celular do cliente nunca fica desatualizado.",
+      "appleBadge": "Adicionar à Apple Wallet",
+      "googleBadge": "Salvar na Google Wallet"
+    },
+    "close": {
+      "title": "Jogue os cartões de carimbo no lixo",
+      "body": "Monte seu cartão, imprima o QR e carimbe seu primeiro cliente hoje.",
+      "startProgram": "Comece seu programa",
+      "seeCard": "Veja um cartão de cliente"
+    }
+  }
+}

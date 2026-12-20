@@ -31,7 +31,7 @@ export function GET() {
   <channel>
     <title>Stamposa blog</title>
     <link>${SITE}/blog</link>
-    <atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml" />
     <description>Product updates and the thinking behind Stamposa.</description>
     <language>en</language>
     <lastBuildDate>${new Date(`${posts[0]?.date ?? '2026-01-01'}T00:00:00Z`).toUTCString()}</lastBuildDate>

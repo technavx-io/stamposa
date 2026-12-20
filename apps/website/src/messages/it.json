@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "title": "Stamposa — tessere fedeltà digitali per bar, saloni e negozi",
+    "description": "Sostituisci le tessere a timbri di carta con un programma fedeltà che si gestisce da solo. I clienti si iscrivono scansionando un QR — nessuna app. Lo staff timbra da qualsiasi telefono. La lista clienti resta tua.",
+    "ogTitle": "Stamposa — tessere fedeltà digitali per attività locali",
+    "ogDescription": "Sostituisci le tessere a timbri di carta con un programma fedeltà che si gestisce da solo. Nessuna app per i clienti, nessun hardware per te."
+  },
+  "switcher": {
+    "label": "Lingua"
+  },
+  "nav": {
+    "howItWorks": "Come funziona",
+    "whatYouGet": "Cosa ottieni",
+    "features": "Funzionalità",
+    "guide": "Guida",
+    "pricing": "Prezzi",
+    "blog": "Blog",
+    "staffLogin": "Accesso staff",
+    "merchantSignIn": "Accesso merchant"
+  },
+  "footer": {
+    "tagline": "Tessere fedeltà digitali per bar, saloni e negozi.",
+    "guide": "Guida",
+    "pricing": "Prezzi",
+    "blog": "Blog",
+    "merchantSignIn": "Accesso merchant",
+    "staffLogin": "Accesso staff",
+    "myCards": "Le mie tessere",
+    "copyright": "© {year} Stamposa · stamposa.com",
+    "privacy": "Privacy",
+    "terms": "Termini",
+    "refunds": "Rimborsi",
+    "cookies": "Cookie",
+    "dpa": "DPA"
+  },
+  "home": {
+    "hero": {
+      "badge": "Tessere a timbri digitali",
+      "titleLine1": "Tessere a timbri,",
+      "titleLine2": "senza la carta.",
+      "subtitle": "Stamposa gestisce la tessera fedeltà del tuo bar, salone o negozio. I clienti si iscrivono scansionando un QR — nessuna app da scaricare. Lo staff timbra da qualsiasi telefono. La lista clienti resta tua.",
+      "startProgram": "Avvia il tuo programma",
+      "tryDemo": "Prova una tessera demo",
+      "check1": "Attivo in cinque minuti",
+      "check2": "Nessun hardware da comprare",
+      "check3": "Nessuna app per i clienti"
+    },
+    "replaces": {
+      "before1": "Tessera dimenticata a casa",
+      "after1": "La tessera è sul loro telefono, e nella loro app wallet.",
+      "before2": "Timbri impossibili da contare",
+      "after2": "Ogni timbro viene registrato con chi lo ha aggiunto e quando.",
+      "before3": "Nessuna idea di chi siano i tuoi clienti abituali",
+      "after3": "Una lista clienti con lo storico delle visite, davvero tua."
+    },
+    "how": {
+      "eyebrow": "Come funziona",
+      "title": "Lo stesso istante, dai due lati del bancone",
+      "body": "È tutto qui il prodotto: un cliente mostra la sua tessera, un membro dello staff tocca una volta e il timbro compare sul telefono del cliente prima che lo rimetta in tasca."
+    },
+    "setup": {
+      "title": "Configurarlo richiede al massimo un pomeriggio",
+      "step1Title": "Crea la tua tessera",
+      "step1Desc": "Dai un nome al programma, scegli quanti timbri servono per il premio e scrivi cosa si vince.",
+      "step2Title": "Stampa il QR",
+      "step2Desc": "Scarica l’espositore e mettilo sul bancone. Quel codice è come si iscrive ogni cliente.",
+      "step3Title": "Aggiungi il tuo staff",
+      "step3Desc": "Accedono con il proprio numero di telefono. I manager ottengono i poteri di annullamento e la vista del team."
+    },
+    "roles": {
+      "eyebrow": "Cosa ottieni",
+      "title": "La usano tre persone. Ognuna ha il suo schermo.",
+      "ownerEyebrow": "Per il titolare",
+      "ownerTitle": "Vedi il negozio senza starci dentro",
+      "ownerBody": "I timbri di oggi, chi sta tornando, quali premi sono in attesa di essere consegnati. Ogni numero è un conteggio reale dal bancone, non una stima.",
+      "ownerPoints": [
+        "Dashboard con l’attività di oggi in tempo reale",
+        "Tendenze a 7, 30 e 90 giorni rispetto al periodo precedente",
+        "Lista clienti con storico visite esportabile quando vuoi",
+        "Un registro di ogni timbro e correzione, con chi l’ha fatto"
+      ],
+      "counterEyebrow": "Per il bancone",
+      "counterTitle": "Due tocchi, in piena coda",
+      "counterBody": "Lo staff accede con il proprio numero di telefono. Nessun terminale, nessuna formazione. Scansiona il QR del cliente o digita il nome — la tessera compare e un tocco la timbra.",
+      "counterPoints": [
+        "Scansione con la fotocamera, o ricerca per telefono, nome o codice",
+        "Iscrivi un nuovo cliente alla cassa senza OTP",
+        "Annullamento entro 60 secondi per gli errori — 15 minuti per i manager",
+        "Consegna i premi e segnali come riscattati all’istante"
+      ],
+      "customerEyebrow": "Per il cliente",
+      "customerTitle": "Nessuna app. Mai.",
+      "customerBody": "Scansionano il tuo QR, verificano il numero una volta e la tessera è loro. Si aggiorna mentre guardano, e non può essere dimenticata a casa o finire in lavatrice.",
+      "customerPoints": [
+        "Si iscrivono in meno di un minuto da qualsiasi telefono",
+        "I timbri compaiono in tempo reale — niente refresh, niente attesa",
+        "Aggiungi ad Apple Wallet o Google Wallet con un tocco",
+        "I premi mostrano un codice che il bancone può convalidare subito"
+      ]
+    },
+    "analytics": {
+      "eyebrow": "Numeri di cui fidarti",
+      "title": "Scopri se sta davvero funzionando",
+      "body": "Un programma fedeltà vale la pena solo se le persone tornano. Stamposa ti mostra il tasso di ritorno, come ogni periodo si confronta con il precedente e quali giorni sono affollati — contati nel tuo fuso orario, così una chiusura tardiva non spezza una serata in due.",
+      "link": "Guardalo con dati demo"
+    },
+    "included": {
+      "eyebrow": "Incluso",
+      "title": "Tutto, per ogni negozio",
+      "body": "Nessun blocco sulle funzionalità che contano. Esportare la tua lista clienti non è un extra premium.",
+      "items": [
+        { "title": "Un QR per iscriversi", "text": "Stampa l’espositore una volta. Ogni cliente parte dalla stessa scansione." },
+        { "title": "Scansione con fotocamera", "text": "Punta il telefono sulla tessera del cliente. Funziona su iPhone e Android." },
+        { "title": "Annulla gli errori", "text": "Togli un timbro entro un minuto. I manager hanno quindici." },
+        { "title": "La tua lista clienti", "text": "Nomi, numeri, storico visite — esportabili in CSV quando vuoi." },
+        { "title": "Analisi oneste", "text": "Tasso di ritorno, giorni più affollati e quale membro dello staff timbra di più." },
+        { "title": "Tracciamento premi", "text": "Ogni premio guadagnato è un voucher: in attesa, consegnato o annullato." },
+        { "title": "Pass wallet", "text": "Le tessere vivono in Apple e Google Wallet, aggiornate dopo ogni visita." },
+        { "title": "Barriere antifrode", "text": "Limiti giornalieri di timbri e una traccia di controllo completa di ogni correzione." },
+        { "title": "Nessun vincolo", "text": "Esporta clienti e storico quando vuoi. I dati sono tuoi." }
+      ]
+    },
+    "wallet": {
+      "eyebrow": "Apple & Google Wallet",
+      "title": "La tessera accanto alle loro carte d’imbarco",
+      "body": "Un tocco aggiunge la tua tessera fedeltà ad Apple Wallet o Google Wallet — e resta sempre aggiornata. Ogni timbro che il tuo staff aggiunge viene inviato al pass in pochi secondi, così il numero sul loro telefono non è mai vecchio.",
+      "appleBadge": "Aggiungi ad Apple Wallet",
+      "googleBadge": "Salva su Google Wallet"
+    },
+    "close": {
+      "title": "Butta le tessere di carta nel cestino",
+      "body": "Configura la tua tessera, stampa il QR e timbra il tuo primo cliente oggi.",
+      "startProgram": "Avvia il tuo programma",
+      "seeCard": "Guarda una tessera cliente"
+    }
+  }
+}

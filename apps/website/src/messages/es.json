@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "title": "Stamposa — tarjetas de fidelización digitales para cafeterías, salones y tiendas",
+    "description": "Sustituye las tarjetas de sellos de papel por un programa de fidelización que se gestiona solo. Los clientes se unen escaneando un QR — sin app. Tu equipo sella desde cualquier móvil. Y la lista de clientes es tuya.",
+    "ogTitle": "Stamposa — tarjetas de fidelización digitales para negocios locales",
+    "ogDescription": "Sustituye las tarjetas de sellos de papel por un programa de fidelización que se gestiona solo. Sin app para los clientes, sin hardware para ti."
+  },
+  "switcher": {
+    "label": "Idioma"
+  },
+  "nav": {
+    "howItWorks": "Cómo funciona",
+    "whatYouGet": "Qué incluye",
+    "features": "Funciones",
+    "guide": "Guía",
+    "pricing": "Precios",
+    "blog": "Blog",
+    "staffLogin": "Acceso para el equipo",
+    "merchantSignIn": "Acceso para comercios"
+  },
+  "footer": {
+    "tagline": "Tarjetas de fidelización digitales para cafeterías, salones y tiendas.",
+    "guide": "Guía",
+    "pricing": "Precios",
+    "blog": "Blog",
+    "merchantSignIn": "Acceso para comercios",
+    "staffLogin": "Acceso para el equipo",
+    "myCards": "Mis tarjetas",
+    "copyright": "© {year} Stamposa · stamposa.com",
+    "privacy": "Privacidad",
+    "terms": "Términos",
+    "refunds": "Reembolsos",
+    "cookies": "Cookies",
+    "dpa": "DPA"
+  },
+  "home": {
+    "hero": {
+      "badge": "Tarjetas de sellos digitales",
+      "titleLine1": "Tarjetas de sellos de papel,",
+      "titleLine2": "sin el papel.",
+      "subtitle": "Stamposa gestiona la tarjeta de fidelización de tu cafetería, salón o tienda. Los clientes se unen escaneando un QR — sin descargar ninguna app. Tu equipo sella desde cualquier móvil. Y la lista de clientes es tuya.",
+      "startProgram": "Crea tu programa",
+      "tryDemo": "Prueba una tarjeta demo",
+      "check1": "Listo en cinco minutos",
+      "check2": "Sin hardware que comprar",
+      "check3": "Sin app para los clientes"
+    },
+    "replaces": {
+      "before1": "La tarjeta se queda en casa",
+      "after1": "La tarjeta está en su móvil, y en su app de wallet.",
+      "before2": "Sellos que no puedes contar",
+      "after2": "Cada sello queda registrado con quién lo puso y cuándo.",
+      "before3": "Ni idea de quiénes son tus clientes habituales",
+      "after3": "Una lista de clientes con historial de visitas que es realmente tuya."
+    },
+    "how": {
+      "eyebrow": "Cómo funciona",
+      "title": "El mismo momento, desde los dos lados del mostrador",
+      "body": "Esto es todo el producto: el cliente muestra su tarjeta, alguien del equipo toca una vez, y el sello aparece en el móvil del cliente antes de que lo haya vuelto a guardar en el bolsillo."
+    },
+    "setup": {
+      "title": "Configurarlo lleva una tarde como mucho",
+      "step1Title": "Crea tu tarjeta",
+      "step1Desc": "Ponle nombre al programa, elige cuántos sellos dan premio y escribe qué se llevan.",
+      "step2Title": "Imprime el QR",
+      "step2Desc": "Descarga el expositor y ponlo en el mostrador. Ese único código es la puerta de entrada de cada cliente.",
+      "step3Title": "Añade a tu equipo",
+      "step3Desc": "Acceden con su propio número de móvil. Los encargados obtienen el botón de deshacer y la vista del equipo."
+    },
+    "roles": {
+      "eyebrow": "Qué incluye",
+      "title": "Lo usan tres personas. Cada una tiene su propia pantalla.",
+      "ownerEyebrow": "Para el dueño",
+      "ownerTitle": "Conoce tu negocio sin estar en él",
+      "ownerBody": "Los sellos de hoy, quién vuelve, qué premios están esperando a ser entregados. Cada cifra es un recuento real del mostrador, no una estimación.",
+      "ownerPoints": [
+        "Panel con la actividad de hoy en tiempo real",
+        "Tendencias a 7, 30 y 90 días frente al periodo anterior",
+        "Lista de clientes con historial de visitas que puedes exportar cuando quieras",
+        "Un registro de cada sello y corrección, con quién lo hizo"
+      ],
+      "counterEyebrow": "Para el mostrador",
+      "counterTitle": "Dos toques, sin cortar la cola",
+      "counterBody": "El equipo accede con su número de móvil. Sin terminal, sin formación. Escanea el QR del cliente o escribe su nombre — aparece la tarjeta y un toque la sella.",
+      "counterPoints": [
+        "Escaneo con cámara, o búsqueda por móvil, nombre o código",
+        "Da de alta a un cliente nuevo en la caja sin OTP",
+        "Deshacer en 60 segundos por errores — 15 minutos para los encargados",
+        "Entrega los premios y márcalos como canjeados al momento"
+      ],
+      "customerEyebrow": "Para el cliente",
+      "customerTitle": "Sin app. Nunca.",
+      "customerBody": "Escanea tu QR, verifica su número una vez, y la tarjeta es suya. Se actualiza ante sus ojos, y no puede quedarse en casa ni pasar por la lavadora.",
+      "customerPoints": [
+        "Se une en menos de un minuto desde cualquier móvil",
+        "Los sellos aparecen al instante — sin recargar, sin esperar",
+        "Añade a Apple Wallet o Google Wallet con un solo toque",
+        "Los premios muestran un código que el mostrador honra al momento"
+      ]
+    },
+    "analytics": {
+      "eyebrow": "Cifras en las que confiar",
+      "title": "Descubre si realmente está funcionando",
+      "body": "La fidelización solo merece la pena si la gente vuelve. Stamposa te muestra tu tasa de repetición, cómo compara cada periodo con el anterior y qué días hay más movimiento — contado en tu propia zona horaria, para que un cierre tardío no parta una noche en dos.",
+      "link": "Míralo con datos de demo"
+    },
+    "included": {
+      "eyebrow": "Incluido",
+      "title": "Todo, para cada negocio",
+      "body": "Sin barreras en lo que de verdad importa. Exportar tu propia lista de clientes no es un extra premium.",
+      "items": [
+        { "title": "Un QR para unirse", "text": "Imprime el expositor una vez. Cada cliente empieza desde el mismo escaneo." },
+        { "title": "Escaneo con cámara", "text": "Apunta el móvil a la tarjeta del cliente. Funciona en iPhone y Android." },
+        { "title": "Deshacer errores", "text": "Retira un sello en menos de un minuto. Los encargados tienen quince." },
+        { "title": "Tu lista de clientes", "text": "Nombres, números, historial de visitas — exportable a CSV cuando quieras." },
+        { "title": "Analíticas honestas", "text": "Tasa de repetición, días con más movimiento y quién del equipo sella más." },
+        { "title": "Seguimiento de premios", "text": "Cada premio ganado es un vale: esperando, entregado o anulado." },
+        { "title": "Pases de wallet", "text": "Las tarjetas viven en Apple Wallet y Google Wallet, y se actualizan tras cada visita." },
+        { "title": "Protección contra el fraude", "text": "Límites diarios de sellos y un registro completo de cada corrección realizada." },
+        { "title": "Nada bajo llave", "text": "Exporta tus clientes y tu historial cuando quieras. Los datos son tuyos." }
+      ]
+    },
+    "wallet": {
+      "eyebrow": "Apple & Google Wallet",
+      "title": "La tarjeta, junto a sus tarjetas de embarque",
+      "body": "Un toque añade tu tarjeta de fidelización a Apple Wallet o Google Wallet — y se mantiene al día. Cada sello que añade tu equipo llega al pase en segundos, así que el número en su móvil nunca queda desfasado.",
+      "appleBadge": "Añadir a Apple Wallet",
+      "googleBadge": "Guardar en Google Wallet"
+    },
+    "close": {
+      "title": "Tira las tarjetas de sellos a la basura",
+      "body": "Configura tu tarjeta, imprime el QR y sella a tu primer cliente hoy mismo.",
+      "startProgram": "Crea tu programa",
+      "seeCard": "Mira una tarjeta de cliente"
+    }
+  }
+}

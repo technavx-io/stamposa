@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "title": "Stamposa — cartes de fidélité numériques pour cafés, salons et boutiques",
+    "description": "Remplacez les cartes à tampons en papier par un programme de fidélité qui tourne tout seul. Vos clients s'inscrivent en scannant un QR — sans appli. Votre équipe tamponne depuis n'importe quel téléphone. Vous gardez la liste de vos clients.",
+    "ogTitle": "Stamposa — cartes de fidélité numériques pour commerces de proximité",
+    "ogDescription": "Remplacez les cartes à tampons en papier par un programme de fidélité qui tourne tout seul. Aucune appli pour vos clients, aucun matériel pour vous."
+  },
+  "switcher": {
+    "label": "Langue"
+  },
+  "nav": {
+    "howItWorks": "Comment ça marche",
+    "whatYouGet": "Ce que vous obtenez",
+    "features": "Fonctionnalités",
+    "guide": "Guide",
+    "pricing": "Tarifs",
+    "blog": "Blog",
+    "staffLogin": "Connexion équipe",
+    "merchantSignIn": "Espace commerçant"
+  },
+  "footer": {
+    "tagline": "Cartes de fidélité numériques pour cafés, salons et boutiques.",
+    "guide": "Guide",
+    "pricing": "Tarifs",
+    "blog": "Blog",
+    "merchantSignIn": "Espace commerçant",
+    "staffLogin": "Connexion équipe",
+    "myCards": "Mes cartes",
+    "copyright": "© {year} Stamposa · stamposa.com",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "refunds": "Remboursements",
+    "cookies": "Cookies",
+    "dpa": "DPA"
+  },
+  "home": {
+    "hero": {
+      "badge": "Cartes à tampons numériques",
+      "titleLine1": "Les cartes à tampons,",
+      "titleLine2": "sans le papier.",
+      "subtitle": "Stamposa gère la carte de fidélité de votre café, salon ou boutique. Vos clients s'inscrivent en scannant un QR — aucune appli à télécharger. Votre équipe tamponne depuis n'importe quel téléphone. Vous gardez la liste de vos clients.",
+      "startProgram": "Lancez votre programme",
+      "tryDemo": "Essayer une carte démo",
+      "check1": "Opérationnel en cinq minutes",
+      "check2": "Aucun matériel à acheter",
+      "check3": "Aucune appli pour vos clients"
+    },
+    "replaces": {
+      "before1": "La carte oubliée à la maison",
+      "after1": "La carte est sur leur téléphone, et dans leur appli wallet.",
+      "before2": "Des tampons impossibles à compter",
+      "after2": "Chaque tampon est enregistré, avec qui l'a ajouté et quand.",
+      "before3": "Aucune idée de qui sont vos habitués",
+      "after3": "Une liste de clients avec un historique de visites qui vous appartient vraiment."
+    },
+    "how": {
+      "eyebrow": "Comment ça marche",
+      "title": "Le même instant, des deux côtés du comptoir",
+      "body": "C'est tout le produit : un client présente sa carte, un membre de l'équipe tape une fois, et le tampon apparaît sur le téléphone du client avant même qu'il ne l'ait rangé dans sa poche."
+    },
+    "setup": {
+      "title": "La mise en place prend une après-midi, tout au plus",
+      "step1Title": "Créez votre carte",
+      "step1Desc": "Nommez le programme, choisissez combien de tampons donnent droit à la récompense, et décrivez ce qu'ils gagnent.",
+      "step2Title": "Imprimez le QR",
+      "step2Desc": "Téléchargez le chevalet et posez-le sur le comptoir. Ce seul code, c'est la porte d'entrée de tous vos clients.",
+      "step3Title": "Ajoutez votre équipe",
+      "step3Desc": "Ils se connectent avec leur propre numéro de téléphone. Les responsables obtiennent le pouvoir d'annulation et la vue d'équipe."
+    },
+    "roles": {
+      "eyebrow": "Ce que vous obtenez",
+      "title": "Trois personnes l'utilisent. Chacune a son propre écran.",
+      "ownerEyebrow": "Pour le gérant",
+      "ownerTitle": "Voir la boutique sans y être",
+      "ownerBody": "Les tampons du jour, qui revient, quelles récompenses attendent d'être remises. Chaque chiffre est un décompte réel, pris au comptoir, pas une estimation.",
+      "ownerPoints": [
+        "Un tableau de bord avec l'activité du jour en temps réel",
+        "Les tendances à 7, 30 et 90 jours comparées à la période précédente",
+        "Une liste de clients avec un historique de visites exportable à tout moment",
+        "Un registre de chaque tampon et correction, avec son auteur"
+      ],
+      "counterEyebrow": "Pour le comptoir",
+      "counterTitle": "Deux taps, en pleine file d'attente",
+      "counterBody": "L'équipe se connecte avec son numéro de téléphone. Aucun terminal, aucune formation. Scannez le QR du client ou tapez son nom — la carte s'affiche et un tap suffit pour la tamponner.",
+      "counterPoints": [
+        "Scan à la caméra, ou recherche par téléphone, nom ou code",
+        "Inscrivez un nouveau client à la caisse sans OTP",
+        "Annulation en 60 secondes en cas d'erreur — 15 minutes pour les responsables",
+        "Remettez les récompenses et marquez-les comme utilisées sur-le-champ"
+      ],
+      "customerEyebrow": "Pour le client",
+      "customerTitle": "Aucune appli. Jamais.",
+      "customerBody": "Il scanne votre QR, vérifie son numéro une fois, et la carte est à lui. Elle se met à jour sous ses yeux, et elle ne peut être ni oubliée à la maison ni passée à la machine à laver.",
+      "customerPoints": [
+        "Inscription en moins d'une minute depuis n'importe quel téléphone",
+        "Les tampons apparaissent en direct — sans rafraîchir, sans attendre",
+        "Ajout à Apple Wallet ou Google Wallet en un tap",
+        "Les récompenses affichent un code que le comptoir honore instantanément"
+      ]
+    },
+    "analytics": {
+      "eyebrow": "Des chiffres fiables",
+      "title": "Savez-vous si ça marche vraiment",
+      "body": "Un programme de fidélité ne vaut la peine que si les gens reviennent. Stamposa vous montre votre taux de retour, comment chaque période se compare à la précédente, et quels jours sont chargés — compté dans votre propre fuseau horaire, pour qu'une fermeture tardive ne coupe pas une soirée en deux.",
+      "link": "Voir avec des données démo"
+    },
+    "included": {
+      "eyebrow": "Inclus",
+      "title": "Tout, pour chaque boutique",
+      "body": "Aucune restriction sur ce qui compte vraiment. Exporter votre propre liste de clients n'est pas une option premium.",
+      "items": [
+        { "title": "Un seul QR pour s'inscrire", "text": "Imprimez le chevalet une fois. Chaque client démarre par le même scan." },
+        { "title": "Scan à la caméra", "text": "Pointez le téléphone sur la carte du client. Fonctionne sur iPhone et Android." },
+        { "title": "Annuler les erreurs", "text": "Reprenez un tampon en moins d'une minute. Les responsables ont quinze minutes." },
+        { "title": "Votre liste de clients", "text": "Noms, numéros, historique de visites — exportables en CSV quand vous voulez." },
+        { "title": "Des analyses honnêtes", "text": "Taux de retour, jours les plus chargés, et quel membre de l'équipe tamponne le plus." },
+        { "title": "Suivi des récompenses", "text": "Chaque récompense gagnée est un bon : en attente, remis, ou annulé." },
+        { "title": "Cartes dans le wallet", "text": "Les cartes vivent dans Apple et Google Wallet, et se mettent à jour après chaque visite." },
+        { "title": "Garde-fous anti-fraude", "text": "Plafonds de tampons quotidiens et traçabilité complète de chaque correction." },
+        { "title": "Aucune dépendance", "text": "Exportez vos clients et votre historique à tout moment. Les données sont à vous." }
+      ]
+    },
+    "wallet": {
+      "eyebrow": "Apple & Google Wallet",
+      "title": "La carte se glisse à côté de leurs cartes d'embarquement",
+      "body": "Un seul tap ajoute votre carte de fidélité à Apple Wallet ou Google Wallet — et elle reste à jour. Chaque tampon ajouté par votre équipe est poussé vers le pass en quelques secondes, pour que le chiffre sur leur téléphone ne soit jamais dépassé.",
+      "appleBadge": "Ajouter à Apple Wallet",
+      "googleBadge": "Enregistrer dans Google Wallet"
+    },
+    "close": {
+      "title": "Mettez les cartes à tampons à la poubelle",
+      "body": "Créez votre carte, imprimez le QR, et tamponnez votre premier client dès aujourd'hui.",
+      "startProgram": "Lancez votre programme",
+      "seeCard": "Voir une carte client"
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "title": "Stamposa — digital loyalty cards for cafés, salons and shops",
+    "description": "Replace paper punch cards with a loyalty program that runs itself. Customers join by scanning one QR — no app. Staff stamp from any phone. You keep the customer list.",
+    "ogTitle": "Stamposa — digital loyalty cards for local businesses",
+    "ogDescription": "Replace paper punch cards with a loyalty program that runs itself. No app for customers, no hardware for you."
+  },
+  "switcher": {
+    "label": "Language"
+  },
+  "nav": {
+    "howItWorks": "How it works",
+    "whatYouGet": "What you get",
+    "features": "Features",
+    "guide": "Guide",
+    "pricing": "Pricing",
+    "blog": "Blog",
+    "staffLogin": "Staff login",
+    "merchantSignIn": "Merchant sign in"
+  },
+  "footer": {
+    "tagline": "Digital loyalty cards for cafés, salons and shops.",
+    "guide": "Guide",
+    "pricing": "Pricing",
+    "blog": "Blog",
+    "merchantSignIn": "Merchant sign in",
+    "staffLogin": "Staff login",
+    "myCards": "My cards",
+    "copyright": "© {year} Stamposa · stamposa.com",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "refunds": "Refunds",
+    "cookies": "Cookies",
+    "dpa": "DPA"
+  },
+  "home": {
+    "hero": {
+      "badge": "Digital stamp cards",
+      "titleLine1": "Paper punch cards,",
+      "titleLine2": "without the paper.",
+      "subtitle": "Stamposa runs the loyalty card for your café, salon or shop. Customers join by scanning one QR — no app to download. Staff stamp from any phone. You keep the customer list.",
+      "startProgram": "Start your program",
+      "tryDemo": "Try a demo card",
+      "check1": "Live in five minutes",
+      "check2": "No hardware to buy",
+      "check3": "No app for customers"
+    },
+    "replaces": {
+      "before1": "Card left at home",
+      "after1": "The card is on their phone, and in their wallet app.",
+      "before2": "Stamps you cannot count",
+      "after2": "Every stamp is recorded with who added it and when.",
+      "before3": "No idea who your regulars are",
+      "after3": "A customer list with visit history you actually own."
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "The same moment, from both sides of the counter",
+      "body": "This is the whole product: a customer shows their card, a staff member taps once, and the stamp appears on the customer’s phone before they have put it back in their pocket."
+    },
+    "setup": {
+      "title": "Setting it up takes an afternoon at most",
+      "step1Title": "Create your card",
+      "step1Desc": "Name the programme, pick how many stamps earn the reward, and write what they win.",
+      "step2Title": "Print the QR",
+      "step2Desc": "Download the standee and put it on the counter. That one code is how every customer joins.",
+      "step3Title": "Add your staff",
+      "step3Desc": "They sign in with their own phone number. Managers get undo powers and the team view."
+    },
+    "roles": {
+      "eyebrow": "What you get",
+      "title": "Three people use it. Each gets their own screen.",
+      "ownerEyebrow": "For the owner",
+      "ownerTitle": "See the shop without standing in it",
+      "ownerBody": "Today’s stamps, who is coming back, which rewards are waiting to be handed over. Every number is a real count from the counter, not an estimate.",
+      "ownerPoints": [
+        "Dashboard with today’s activity as it happens",
+        "7, 30 and 90-day trends against the period before",
+        "Customer list with visit history you can export any time",
+        "A ledger of every stamp and correction, with who made it"
+      ],
+      "counterEyebrow": "For the counter",
+      "counterTitle": "Two taps, mid-queue",
+      "counterBody": "Staff sign in with their phone number. No terminal, no training. Scan the customer’s QR or type their name — the card comes up and one tap stamps it.",
+      "counterPoints": [
+        "Camera scanning, or search by phone, name or code",
+        "Enrol a new customer at the till without an OTP",
+        "60-second undo for mistakes — 15 minutes for managers",
+        "Hand over rewards and mark them redeemed on the spot"
+      ],
+      "customerEyebrow": "For the customer",
+      "customerTitle": "No app. Ever.",
+      "customerBody": "They scan your QR, verify their number once, and the card is theirs. It updates while they watch, and it cannot be left at home or put through the wash.",
+      "customerPoints": [
+        "Joins in under a minute from any phone",
+        "Stamps appear live — no refresh, no waiting",
+        "Add to Apple Wallet or Google Wallet in one tap",
+        "Rewards show a code the counter can honour instantly"
+      ]
+    },
+    "analytics": {
+      "eyebrow": "Numbers you can trust",
+      "title": "Find out if it is actually working",
+      "body": "Loyalty is only worth running if people come back. Stamposa shows your repeat rate, how each period compares to the one before, and which days are busy — counted in your own timezone, so a late close does not split one night in two.",
+      "link": "See it with demo data"
+    },
+    "included": {
+      "eyebrow": "Included",
+      "title": "Everything, for every shop",
+      "body": "No feature gates on the things that matter. Exporting your own customer list is not a premium add-on.",
+      "items": [
+        { "title": "One QR to join", "text": "Print the standee once. Every customer starts from the same scan." },
+        { "title": "Camera scanning", "text": "Point the phone at the customer’s card. Works on iPhone and Android." },
+        { "title": "Undo mistakes", "text": "Take a stamp back within a minute. Managers get fifteen." },
+        { "title": "Your customer list", "text": "Names, numbers, visit history — exportable to CSV whenever you like." },
+        { "title": "Honest analytics", "text": "Repeat rate, busiest days, and which staff member is stamping most." },
+        { "title": "Reward tracking", "text": "Every earned reward is a voucher: waiting, handed over, or voided." },
+        { "title": "Wallet passes", "text": "Cards live in Apple and Google Wallet, updating after every visit." },
+        { "title": "Fraud rails", "text": "Daily stamp caps and a full audit trail of every correction made." },
+        { "title": "Nothing locked in", "text": "Export your customers and history any time. The data is yours." }
+      ]
+    },
+    "wallet": {
+      "eyebrow": "Apple & Google Wallet",
+      "title": "The card sits next to their boarding passes",
+      "body": "One tap adds your loyalty card to Apple Wallet or Google Wallet — and it stays current. Every stamp your staff adds pushes to the pass within seconds, so the number on their phone is never stale.",
+      "appleBadge": "Add to Apple Wallet",
+      "googleBadge": "Save to Google Wallet"
+    },
+    "close": {
+      "title": "Put the punch cards in the bin",
+      "body": "Set up your card, print the QR, and stamp your first customer today.",
+      "startProgram": "Start your program",
+      "seeCard": "See a customer card"
+    }
+  }
+}

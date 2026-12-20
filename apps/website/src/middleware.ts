@@ -1,22 +1,34 @@
+import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { APP_ORIGIN, isSitePath } from '@stamposa/ui/lib/hosts';
+import { routing } from './i18n/routing';
 
 /**
  * This app only knows the informational pages. Anything else — an old link
  * to /merchant/login on stamposa.com, a customer's /card URL typed on the
  * wrong host — is sent to the app host instead of 404ing here.
  *
- * With no APP_ORIGIN configured (a bare `next dev` with no env), the request
- * falls through and Next renders its normal 404.
+ * Pages are now locale-prefixed for non-English (/es/pricing, /ar/…), so we
+ * strip any leading locale segment before deciding whether a path belongs to
+ * this site. next-intl's middleware then handles locale detection/routing.
+ *
+ * With no APP_ORIGIN configured (a bare `next dev` with no env), the off-site
+ * redirect is skipped and next-intl handles everything.
  */
+const intlMiddleware = createMiddleware(routing);
+
+const LOCALE_PREFIX = new RegExp(`^/(?:${routing.locales.join('|')})(?=/|$)`);
+
 export function middleware(request: NextRequest) {
-  if (!APP_ORIGIN) return NextResponse.next();
-
   const { pathname, search } = request.nextUrl;
-  if (isSitePath(pathname)) return NextResponse.next();
+  const pathWithoutLocale = pathname.replace(LOCALE_PREFIX, '') || '/';
 
-  return NextResponse.redirect(`${APP_ORIGIN}${pathname}${search}`, 307);
+  if (APP_ORIGIN && !isSitePath(pathWithoutLocale)) {
+    return NextResponse.redirect(`${APP_ORIGIN}${pathname}${search}`, 307);
+  }
+
+  return intlMiddleware(request);
 }
 
 export const config = {

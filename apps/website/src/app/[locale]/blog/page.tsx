@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: 'Blog',
   description:
     'Product updates and the thinking behind Stamposa: how the counter console, the stamp ledger, wallet passes and analytics were built.',
-  alternates: { canonical: '/blog', types: { 'application/rss+xml': '/blog/feed.xml' } },
+  alternates: { canonical: '/blog', types: { 'application/rss+xml': '/feed.xml' } },
   openGraph: {
     title: 'Stamposa blog',
     description: 'Product updates and the thinking behind Stamposa.',
