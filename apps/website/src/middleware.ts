@@ -28,6 +28,12 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(`${APP_ORIGIN}${pathname}${search}`, 307);
   }
 
+  // next-intl handles locale routing. Its `/` → `/<locale>` redirect emits an
+  // absolute Location whose host is the container bind address (a Next
+  // standalone limitation); the CloudStick nginx vhost rewrites that back to
+  // the public origin with `proxy_redirect` (see deploy notes). Keeping this
+  // response untouched is deliberate — rewriting the Location here instead
+  // breaks Next's internal routing.
   return intlMiddleware(request);
 }
 

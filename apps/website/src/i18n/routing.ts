@@ -1,17 +1,23 @@
 import { defineRouting } from 'next-intl/routing';
 
 /**
- * The marketing site is localised with URL prefixes for SEO: English stays at
- * the bare path (/pricing) and every other language is prefixed (/es/pricing,
- * /ar/pricing …). `as-needed` keeps all existing English links working
- * unchanged while giving each translation its own crawlable URL.
+ * The marketing site is localised with URL prefixes for SEO: every language,
+ * including English, lives under its own prefix (/en/pricing, /es/pricing,
+ * /ar/pricing …). Bare paths 308-redirect to the detected/default locale.
+ *
+ * We use `always` rather than `as-needed` deliberately: `as-needed` makes
+ * next-intl do an internal REWRITE for the default locale, and behind the
+ * CloudStick nginx (X-Forwarded-Proto: https, app bound to 127.0.0.1:3000)
+ * Next builds that rewrite as https://localhost:3000/… and proxies it over
+ * HTTPS to its own HTTP port → EPROTO 500 on every English page. `always`
+ * serves prefixed paths directly with no rewrite, sidestepping it.
  *
  * Arabic (ar) renders right-to-left — see the `dir` handling in [locale]/layout.
  */
 export const routing = defineRouting({
   locales: ['en', 'es', 'fr', 'de', 'pt', 'it', 'hi', 'ar', 'zh'],
   defaultLocale: 'en',
-  localePrefix: 'as-needed',
+  localePrefix: 'always',
 });
 
 export type Locale = (typeof routing.locales)[number];
