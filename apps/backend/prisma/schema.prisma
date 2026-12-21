@@ -97,6 +97,10 @@ model Business {
   slug            String  @unique
   /// Relative path under the uploads root (e.g. /uploads/logos/x.png).
   logoPath        String? @map("logo_path")
+  /// White-label display name shown to customers instead of "Stamposa"
+  /// (card, join page, titles). Only takes effect when the plan grants
+  /// whiteLabel; falls back to "Stamposa" otherwise. Null = not set.
+  brandName       String? @map("brand_name")
   address         String?
   phone           String?
   /// Where customers are sent to leave a Google review (a g.page short link,

@@ -43,19 +43,21 @@ export async function generateMetadata({
     b.aboutText?.trim() ||
     `Menu, address and info for ${b.businessName}. Get your loyalty card too.`;
   const ogImage = b.logoUrl ?? undefined;
+  // White-label plans show the merchant's own brand instead of "Stamposa".
+  const brand = b.brandName ?? 'Stamposa';
   return {
     title,
     description: about,
     openGraph: {
-      title: `${title} · Stamposa`,
+      title: `${title} · ${brand}`,
       description: about,
       type: 'website',
-      siteName: 'Stamposa',
+      siteName: brand,
       ...(ogImage ? { images: [{ url: ogImage, alt: b.businessName }] } : {}),
     },
     twitter: {
       card: ogImage ? 'summary_large_image' : 'summary',
-      title: `${title} · Stamposa`,
+      title: `${title} · ${brand}`,
       description: about,
       ...(ogImage ? { images: [ogImage] } : {}),
     },

@@ -157,6 +157,13 @@ export class CardDetailDto extends CardDto {
 
   @ApiProperty({ description: 'False when the business plan removes the "Powered by Stamposa" badge' })
   showPoweredBy: boolean;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description: 'White-label brand name to show instead of "Stamposa"; null = use Stamposa',
+  })
+  brandName: string | null;
 }
 
 export class JoinResultDto {

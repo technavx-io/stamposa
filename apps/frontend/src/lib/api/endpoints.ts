@@ -167,6 +167,7 @@ export const merchantApi = {
     address?: string;
     phone?: string;
     googleReviewUrl?: string | null;
+    brandName?: string | null;
     brandColor?: string;
     stampIcon?: string | null;
     rewardIcon?: string | null;

@@ -29,6 +29,7 @@ export class PlanLimitsDto implements PlanLimits {
   @ApiProperty() cardCustomization: boolean;
   @ApiProperty() csvExport: boolean;
   @ApiProperty() badgeRemoved: boolean;
+  @ApiProperty() whiteLabel: boolean;
 }
 
 export class PlanDto {

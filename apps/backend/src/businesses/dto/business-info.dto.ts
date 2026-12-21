@@ -244,4 +244,11 @@ export class PublicBusinessInfoDto extends BusinessInfoDto {
 
   @ApiProperty({ description: 'False when the plan removes the "Powered by Stamposa" badge' })
   showPoweredBy: boolean;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description: 'White-label brand name to show instead of "Stamposa"; null = use Stamposa',
+  })
+  brandName: string | null;
 }

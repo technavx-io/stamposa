@@ -108,6 +108,7 @@ export class BusinessesService {
         ...(dto.googleReviewUrl !== undefined
           ? { googleReviewUrl: normaliseGoogleReviewLink(dto.googleReviewUrl) }
           : {}),
+        ...(dto.brandName !== undefined ? { brandName: dto.brandName || null } : {}),
         ...(dto.brandColor !== undefined ? { brandColor: dto.brandColor || null } : {}),
         ...(dto.stampIcon !== undefined ? { stampIcon: dto.stampIcon } : {}),
         ...(dto.rewardIcon !== undefined ? { rewardIcon: dto.rewardIcon } : {}),

@@ -150,6 +150,7 @@ export class MembershipsService {
     return {
       ...toCardDetailDto(membership, this.urls()),
       showPoweredBy: !entitlementsOf(subscription).limits.badgeRemoved,
+      brandName: entitlementsOf(subscription).limits.whiteLabel ? membership.business.brandName : null,
     };
   }
 

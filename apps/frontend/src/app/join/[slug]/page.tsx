@@ -46,20 +46,22 @@ export async function generateMetadata({
     : `Get your digital loyalty card for ${b.name}.`;
 
   const ogImage = b.logoUrl ?? undefined;
+  // White-label plans show the merchant's own brand instead of "Stamposa".
+  const brand = b.brandName ?? 'Stamposa';
 
   return {
     title,
     description,
     openGraph: {
-      title: `${title} · Stamposa`,
+      title: `${title} · ${brand}`,
       description,
       type: 'website',
-      siteName: 'Stamposa',
+      siteName: brand,
       ...(ogImage ? { images: [{ url: ogImage, alt: b.name }] } : {}),
     },
     twitter: {
       card: ogImage ? 'summary_large_image' : 'summary',
-      title: `${title} · Stamposa`,
+      title: `${title} · ${brand}`,
       description,
       ...(ogImage ? { images: [ogImage] } : {}),
     },

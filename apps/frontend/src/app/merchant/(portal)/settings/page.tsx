@@ -1213,6 +1213,7 @@ function CardLookSection() {
   const { business, refresh } = useMerchant();
   const flash = useSaveFlash();
 
+  const [brandName, setBrandName] = useState(business.brandName ?? '');
   const [brandColor, setBrandColor] = useState(business.brandColor ?? '#4F46E5');
   const [stampIcon, setStampIcon] = useState(business.stampIcon ?? '');
   const [rewardIcon, setRewardIcon] = useState(business.rewardIcon ?? '');
@@ -1221,13 +1222,15 @@ function CardLookSection() {
   // If the business updates elsewhere, keep the local state in sync so a save
   // in another tab doesn't leave stale colour in memory here.
   useEffect(() => {
+    setBrandName(business.brandName ?? '');
     setBrandColor(business.brandColor ?? '#4F46E5');
     setStampIcon(business.stampIcon ?? '');
     setRewardIcon(business.rewardIcon ?? '');
     setImageTint(business.cardImageTint);
-  }, [business.brandColor, business.stampIcon, business.rewardIcon, business.cardImageTint]);
+  }, [business.brandName, business.brandColor, business.stampIcon, business.rewardIcon, business.cardImageTint]);
 
   const dirty =
+    brandName.trim() !== (business.brandName ?? '') ||
     brandColor.toLowerCase() !== (business.brandColor ?? '').toLowerCase() ||
     stampIcon !== (business.stampIcon ?? '') ||
     rewardIcon !== (business.rewardIcon ?? '') ||
@@ -1236,6 +1239,7 @@ function CardLookSection() {
   const save = useMutation({
     mutationFn: () =>
       merchantApi.updateBusiness({
+        brandName: brandName.trim() || null,
         brandColor,
         stampIcon: stampIcon || null,
         rewardIcon: rewardIcon || null,
@@ -1279,6 +1283,21 @@ function CardLookSection() {
         {/* Left column — controls */}
         <div className="space-y-6">
           <div>
+            <p className="text-[13px] font-semibold text-strong">Brand name</p>
+            <p className="mt-0.5 text-[12px] text-muted">
+              Shown to your customers instead of “Stamposa” on their card and join page.
+              Available on white-label plans (Pro); saved on any plan but only shown once you’re on one.
+            </p>
+            <Input
+              value={brandName}
+              onChange={(e) => setBrandName(e.target.value)}
+              placeholder="e.g. Brew Rewards — leave blank to use Stamposa"
+              className="mt-2 h-9 max-w-[320px] text-[13px]"
+              maxLength={40}
+            />
+          </div>
+
+          <div className="border-t border-line-soft pt-4">
             <p className="text-[13px] font-semibold text-strong">Brand colour</p>
             <p className="mt-0.5 text-[12px] text-muted">
               The card gradient and stamp fill both key off this.

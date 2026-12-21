@@ -38,6 +38,12 @@ export interface PlanLimits {
   csvExport: boolean;
   /** Hide the "Powered by Stamposa" badge on the customer card. */
   badgeRemoved: boolean;
+  /**
+   * White-label: show the merchant's own brand name (and hide Stamposa) across
+   * the customer-facing surfaces — card, join page, titles. A superset of
+   * badgeRemoved. Tier gating (PRO only for now) is a pricing decision.
+   */
+  whiteLabel: boolean;
 }
 
 export interface Plan {
@@ -73,6 +79,7 @@ export const PLANS: Record<PlanTier, Plan> = {
       cardCustomization: false,
       csvExport: false,
       badgeRemoved: false,
+      whiteLabel: false,
     },
     features: [
       'Digital stamp card',
@@ -99,6 +106,7 @@ export const PLANS: Record<PlanTier, Plan> = {
       cardCustomization: false,
       csvExport: true,
       badgeRemoved: false,
+      whiteLabel: false,
     },
     features: [
       'Everything in Free',
@@ -127,6 +135,7 @@ export const PLANS: Record<PlanTier, Plan> = {
       cardCustomization: true,
       csvExport: true,
       badgeRemoved: true,
+      whiteLabel: false,
     },
     features: [
       'Everything in Starter',
@@ -155,12 +164,14 @@ export const PLANS: Record<PlanTier, Plan> = {
       cardCustomization: true,
       csvExport: true,
       badgeRemoved: true,
+      whiteLabel: true,
     },
     features: [
       'Everything in Growth',
       'Unlimited wallet broadcasts',
       '15 staff devices',
       'Unlimited managers',
+      'White-label — your brand, not ours',
     ],
     comingSoon: [],
     recommended: false,

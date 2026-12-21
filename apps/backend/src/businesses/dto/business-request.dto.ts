@@ -28,6 +28,18 @@ export class CreateBusinessDto {
 }
 
 export class UpdateBusinessDto extends PartialType(CreateBusinessDto) {
+  @ApiPropertyOptional({
+    example: 'Brew Rewards',
+    description:
+      "White-label brand name shown to customers instead of 'Stamposa'. Only takes effect on " +
+      "plans that include white-label; '' clears it.",
+  })
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? (value.trim() === '' ? null : value.trim()) : value))
+  @IsString()
+  @MaxLength(40)
+  brandName?: string | null;
+
   @ApiPropertyOptional({ example: '#4F46E5', description: 'Applied to the card and join page' })
   @IsOptional()
   @IsHexColor({ message: 'Pick a colour in #RRGGBB form.' })

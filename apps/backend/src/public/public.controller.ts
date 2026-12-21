@@ -58,6 +58,13 @@ class PublicBusinessDto {
 
   @ApiProperty({ description: 'False when the plan removes the "Powered by Stamposa" badge' })
   showPoweredBy: boolean;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description: 'White-label brand name to show instead of "Stamposa" (titles, etc.); null = use Stamposa',
+  })
+  brandName: string | null;
 }
 
 /** Unauthenticated data behind the QR join page. Deliberately minimal. */
@@ -120,6 +127,7 @@ export class PublicController {
       consentText: business.consentText ?? defaultConsentText(business.name),
       acceptingJoins: campaign !== null,
       showPoweredBy: !entitlementsOf(business.subscription).limits.badgeRemoved,
+      brandName: entitlementsOf(business.subscription).limits.whiteLabel ? business.brandName : null,
     };
   }
 
@@ -160,6 +168,7 @@ export class PublicController {
       tiktokUrl: business.tiktokUrl,
       whatsappUrl: business.whatsappUrl,
       showPoweredBy: !entitlementsOf(business.subscription).limits.badgeRemoved,
+      brandName: entitlementsOf(business.subscription).limits.whiteLabel ? business.brandName : null,
     };
   }
 }

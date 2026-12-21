@@ -127,6 +127,8 @@ export interface Business {
   /** Guests can order from table QR codes. */
   orderingEnabled: boolean;
   joinUrl: string;
+  /** White-label brand name (effective only on white-label plans). */
+  brandName: string | null;
   brandColor: string | null;
   stampIcon: string | null;
   rewardIcon: string | null;
@@ -260,6 +262,8 @@ export interface CardDetail extends Card {
   recentStamps: StampEntry[];
   /** False when the business's plan removes the "Powered by Stamposa" badge. */
   showPoweredBy: boolean;
+  /** White-label brand name to show instead of "Stamposa"; null = use Stamposa. */
+  brandName: string | null;
 }
 
 export interface JoinResult {
@@ -416,6 +420,8 @@ export interface PublicBusiness {
   acceptingJoins: boolean;
   /** False when the business's plan removes the "Powered by Stamposa" badge. */
   showPoweredBy: boolean;
+  /** White-label brand name to show instead of "Stamposa"; null = use Stamposa. */
+  brandName: string | null;
 }
 
 /** Merchant-facing menu & info-page fields. All optional; nulls hide sections. */
@@ -445,6 +451,8 @@ export interface PublicBusinessInfo extends BusinessInfo {
   logoUrl: string | null;
   /** False when the business's plan removes the "Powered by Stamposa" badge. */
   showPoweredBy: boolean;
+  /** White-label brand name to show instead of "Stamposa"; null = use Stamposa. */
+  brandName: string | null;
 }
 
 // ── Analytics, ledger, exports ──────────────────────────────────────────

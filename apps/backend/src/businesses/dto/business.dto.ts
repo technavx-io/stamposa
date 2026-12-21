@@ -29,6 +29,9 @@ export class BusinessDto {
   @ApiProperty({ example: 'http://localhost:3000/join/brew-and-bean', description: 'Customer registration link encoded in the QR code' })
   joinUrl: string;
 
+  @ApiProperty({ nullable: true, type: String, example: 'Brew Rewards', description: 'White-label brand name (effective only on white-label plans)' })
+  brandName: string | null;
+
   @ApiProperty({ nullable: true, type: String, example: '#4F46E5' })
   brandColor: string | null;
 
@@ -85,6 +88,7 @@ export function toBusinessDto(business: Business, opts: BusinessDtoOptions): Bus
     googleReviewUrl: business.googleReviewUrl,
     orderingEnabled: business.orderingEnabled,
     joinUrl: `${opts.webAppUrl}/join/${business.slug}`,
+    brandName: business.brandName,
     brandColor: business.brandColor,
     stampIcon: business.stampIcon,
     rewardIcon: business.rewardIcon,
